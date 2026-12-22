@@ -102,7 +102,7 @@
     canvas.height=layer.height=h;
     ctx.setTransform(sx,0,0,sy,0,0);
     lc.setTransform(sx,0,0,sy,0,0);
-    masks = {cloud:createMask('cloud',profile.region.cloud,10),water:createMask('water',profile.region.water,5),fire:createMask('fire',profile.region.fire,13)};
+    masks = {cloud:createMask('cloud',profile.region.cloud,10),fire:createMask('fire',profile.region.fire,13)};
     return true;
   }
   function prep() {
@@ -132,59 +132,6 @@
     for (const [x,y,w,h] of profile.cloudCrops) sample(x,y,w,h,dx,dy);
     composite('cloud',.96);
   }
-  // Water moves downstream from the waterfall, never back-and-forth like surf.
-  // Two staggered moving texture phases are crossfaded to avoid a visible reset.
-  const rnd=n=>{const x=Math.sin(n*17.277+4.29)*43758.54;return x-Math.floor(x);};
-  function advect(phase,opacity) {
-    lc.globalAlpha=opacity;
-    for (const [start,end,maxAdvance,sideDrift] of profile.waterBands) {
-      for(let y=start;y<end;y+=5) {
-        const near=(y-start)/Math.max(1,end-start);
-        const advance=phase*maxAdvance*(.65+.5*near);
-        const from=Math.max(0,Math.min(VH-6,y-advance));
-        const dx=phase*sideDrift*(.3+.7*near);
-        lc.drawImage(img,0,from*img.naturalHeight/VH,img.naturalWidth,6*img.naturalHeight/VH,dx,y,VW,6);
-      }
-    }
-    lc.globalAlpha=1;
-  }
-  function along(points,u) {
-    const step=Math.min(points.length-2,Math.floor(u*(points.length-1)));
-    const a=points[step],b=points[step+1],f=u*(points.length-1)-step;
-    return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,dx:b[0]-a[0],dy:b[1]-a[1]};
-  }
-  function water(t) {
-    prep();
-    const p1=(t*.97)%1,p2=(p1+.5)%1;
-    const fade=Math.pow(Math.sin(Math.PI*p2),2);
-    advect(p1,1);advect(p2,fade);
-    // Foam flecks and warm reflections follow curving current paths downstream.
-    // They become larger in the foreground; there are no transverse sine waves.
-    for(let j=0;j<profile.tracks.length;j++){
-      const track=profile.tracks[j];
-      for(let i=0;i<track.count;i++){
-        const seed=j*113+i+1;
-        const speed=track.speed*(.86+rnd(seed+51)*.38);
-        const p=(rnd(seed)+t*speed)%1;
-        const pos=along(track.points,p);
-        const norm=Math.hypot(pos.dx,pos.dy)||1;
-        const vx=pos.dx/norm,vy=pos.dy/norm;
-        const spread=(rnd(seed+141)-.5)*track.spread*(.72+.6*p);
-        const x=pos.x-vy*spread,y=pos.y+vx*spread;
-        const len=track.length*(.38+.92*p)*(.5+rnd(seed+300));
-        const alpha=Math.sin(Math.PI*p)*(track.foam ? .12+rnd(seed+470)*.20:.045+rnd(seed+470)*.12);
-        const color=track.warm?'255,190,101':'202,233,255';
-        const gx=x-vx*len,gy=y-vy*len,tx=x+vx*len*.38,ty=y+vy*len*.38;
-        const g=lc.createLinearGradient(gx,gy,tx,ty);
-        g.addColorStop(0,'rgba('+color+',0)');
-        g.addColorStop(.68,'rgba('+color+','+alpha+')');
-        g.addColorStop(1,'rgba('+color+',0)');
-        lc.strokeStyle=g;lc.lineWidth=(track.foam?1.25:.74)*(.7+p);lc.lineCap='round';
-        lc.beginPath();lc.moveTo(gx,gy);lc.lineTo(tx,ty);lc.stroke();
-      }
-    }
-    composite('water',.96);
-  }
   function fire(t) {
     prep();
     const [x0,y0,w,y1,gx,gy,radius]=profile.fire;
@@ -208,7 +155,7 @@
       last=ts;
       ctx.clearRect(0,0,VW,VH);
       const t=ts/1000;
-      clouds(t);water(t);fire(t);
+      clouds(t);fire(t);
     }
     frame=requestAnimationFrame(tick);
   }

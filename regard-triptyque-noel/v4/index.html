@@ -70,14 +70,14 @@ main{margin-top:0}
 #film:after{top:50%}
 .desktop-only{display:none!important}
 #fire-zone{position:absolute;z-index:3;left:61%;top:75%;width:25%;height:14%;border-radius:50%}
-#fire-open{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;padding:0}
-#fire-open:is(:hover,:focus-visible){box-shadow:0 0 23px #ffb74350}
-#fire-control{position:absolute;bottom:94%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;min-width:max-content;padding:5px;background:#19110dee;box-shadow:0 4px 20px #0009;border:1px solid #d9a967;border-radius:10px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .17s}
-#fire-zone.open #fire-control{visibility:visible;opacity:1;pointer-events:auto}
-#fire-toggle{font:14px/1.3 system-ui,sans-serif;color:#ffe5b7;padding:9px 12px;border-radius:6px}
-#fire-toggle:hover,#fire-toggle:focus-visible{background:#6e401e}
-#fire-status{font:12px system-ui;max-width:180px;color:#ffd6a1}
-#fire-status:empty{display:none}
+#fire-toggle{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;padding:0}
+#fire-toggle:is(:hover,:focus-visible){box-shadow:0 0 23px #ffb74350}
+#fire-toggle:focus-visible{outline:2px solid #ffdc8d;outline-offset:2px}
+#fire-status{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:12px system-ui;max-width:180px;width:max-content;color:#ffd6a1;background:#19110dee;border-radius:6px;padding:6px 10px;pointer-events:none;opacity:0;transition:opacity .2s}
+#fire-status.show{opacity:1}
+.gift-letter{z-index:3;clip-path:polygon(0 0,90% 0,100% 12%,100% 36%,74% 41%,73% 74%,20% 75%,20% 100%,0 100%)}
+.gift-letter.portrait-only{left:0;top:74.7%;width:20%;height:14.1%}
+.gift-letter.desktop-only{left:0;top:73.8%;width:11.3%;height:16.5%}
 @media (min-width:820px) and (orientation:landscape){
  .paysage{width:100%;max-width:none;margin:0 auto;box-shadow:none}
  #decor{aspect-ratio:1672/941}
@@ -108,37 +108,23 @@ main{margin-top:0}
 <canvas id="nature" aria-hidden="true"></canvas>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
 <div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
-<div id="fire-zone"><button id="fire-open" aria-label="Options du bruit du feu" aria-controls="fire-control" aria-expanded="false"></button><div id="fire-control"><button id="fire-toggle" aria-pressed="false">Activer le bruit du feu</button><span id="fire-status" role="status"></span></div></div>
+<div id="fire-zone"><button id="fire-toggle" aria-pressed="false" aria-label="Activer le bruit du feu" title="Activer le bruit du feu"></button><span id="fire-status" role="status" aria-live="polite"></span></div>
+<button class="hot gift-letter portrait-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
+<button class="hot gift-letter desktop-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 </main></div>
 </div>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 
-<script defer src="nature.js?v=5"></script>
+<script defer src="nature.js?v=6"></script>
 <script>
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
 letter.querySelector('p').textContent=words
 letter.querySelector('button').onclick=()=>letter.close()
-let hoverTimer,ignoreHover=false
 function openLetter(){
- clearTimeout(hoverTimer)
  if(!letter.open){letter.showModal();letter.scrollTop=0}
 }
-letter.onclose=()=>{ignoreHover=true;clearTimeout(hoverTimer)}
-for(const [layout,x,y,w,h] of [['portrait-only',0,74,16,11],['portrait-only',18,74,15,7],['portrait-only',3,85,15,6.6],['portrait-only',29,82,14,8],['desktop-only',0,74.5,11,15],['desktop-only',14.9,75,7.8,8.2],['desktop-only',5.5,84,6,12],['desktop-only',18.1,82,6,11]]){
- let b=document.createElement('button')
- b.className='hot '+layout;b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
- b.setAttribute('aria-label','Ouvrir la lettre du cadeau')
- 
- b.onpointerenter=e=>{
- clearTimeout(hoverTimer)
- if(e.pointerType==='mouse'&&!ignoreHover&&!letter.open)hoverTimer=setTimeout(openLetter,550)
- }
- b.onpointerleave=()=>{clearTimeout(hoverTimer);ignoreHover=false}
- b.onpointerdown=()=>clearTimeout(hoverTimer)
- b.onclick=openLetter
- stage.append(b)
-}
+for(const gift of document.querySelectorAll('.gift-letter')) gift.onclick=openLetter
 function light(x,y,w,h,style=''){
  let el=document.createElement('i');el.className='portrait-only';el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'+style+';animation-delay:-'+Math.random()*4+'s';stage.append(el);return el
 }
@@ -152,7 +138,6 @@ for(const [x,y,scale] of bulbs){
 }
 for(let j=0;j<20;j++){
  light(65+Math.random()*13,86,.28,.2,'animation:spark '+(1+Math.random()*2)+'s infinite')
- light(55+Math.random()*11,63+Math.random()*10,Math.random()*4,.09,'animation-duration:.8s;box-shadow:0 0 3px coral')
 }
 for(let j=0;j<5;j++)light(62+j*3,76+Math.random()*2,9,10,'animation-duration:'+(Math.random()*.4+.24)+'s').classList.add('fire')
 // The stars follow the real star positions of the scene.
@@ -171,19 +156,14 @@ for(const [x,y,scale] of [[406,10,.7],[458,36,.8],[514,12,.7],[572,50,1.1],[631,
  const star=document.createElement('span');star.className='sky-star desktop-only';star.setAttribute('aria-hidden','true');
  star.style.cssText='left:'+(100*x/1672)+'%;top:'+(100*y/941)+'%;--star-size:'+(1.05*scale)+'%;--star-duration:'+(2.6+Math.random()*5.5).toFixed(2)+'s;--star-delay:'+(-Math.random()*8).toFixed(2)+'s';stage.append(star);
 }
-const fireZone=$('#fire-zone'),fireOpen=$('#fire-open'),fireToggle=$('#fire-toggle'),fireStatus=$('#fire-status')
-let ac,fireEnabled=false,fireBusy=false,fireGain
-function showFire(show){
- fireZone.classList.toggle('open',show)
- fireOpen.setAttribute('aria-expanded',String(show))
+const fireToggle=$('#fire-toggle'),fireStatus=$('#fire-status')
+let ac,fireEnabled=false,fireBusy=false,fireGain,fireNoticeTimer
+function fireNotice(message){
+ clearTimeout(fireNoticeTimer)
+ fireStatus.textContent=message
+ fireStatus.classList.add('show')
+ fireNoticeTimer=setTimeout(()=>fireStatus.classList.remove('show'),1800)
 }
-fireZone.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showFire(true)})
-fireZone.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!fireZone.contains(document.activeElement))showFire(false)})
-fireZone.addEventListener('focusin',()=>showFire(true))
-fireZone.addEventListener('focusout',e=>{if(!fireZone.contains(e.relatedTarget)&&!fireZone.matches(':hover'))showFire(false)})
-fireOpen.onclick=()=>{showFire(true);fireToggle.focus({preventScroll:true})}
-document.addEventListener('pointerdown',e=>{if(!fireZone.contains(e.target))showFire(false)})
-fireZone.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();fireOpen.blur();showFire(false)}})
 function makeCrackle(){
  const Audio=window.AudioContext||window.webkitAudioContext
  if(!Audio)throw Error('Audio non pris en charge')
@@ -205,14 +185,16 @@ function makeCrackle(){
 }
 fireToggle.onclick=async()=>{
  if(fireBusy)return
- fireBusy=true;fireStatus.textContent=''
+ fireBusy=true
  try{
   if(fireEnabled){await ac.suspend();fireEnabled=false}
-  else{if(!ac)makeCrackle();await ac.resume();fireEnabled=ac.state==='running'}
+  else{if(!ac)makeCrackle();await ac.resume();fireEnabled=ac.state==='running';if(!fireEnabled)throw Error('Son indisponible')}
+  const label=fireEnabled?'Désactiver le bruit du feu':'Activer le bruit du feu'
   fireToggle.setAttribute('aria-pressed',String(fireEnabled))
-  fireToggle.textContent=fireEnabled?'Désactiver le bruit du feu':'Activer le bruit du feu'
-  if(!fireEnabled&&ac.state!=='suspended')fireStatus.textContent='Son indisponible'
- }catch{fireStatus.textContent='Son indisponible dans ce navigateur.'}
+  fireToggle.setAttribute('aria-label',label)
+  fireToggle.title=label
+  fireNotice(fireEnabled?'Feu : son activé':'Feu : son désactivé')
+ }catch{fireNotice('Son indisponible dans ce navigateur.')}
  finally{fireBusy=false}
 }
 document.addEventListener('visibilitychange',()=>{
