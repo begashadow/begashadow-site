@@ -136,15 +136,17 @@ function ambience(on){
 sound.onclick=()=>ambience(!ac||ac.state!=='running')
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac)ambience(false)})
 const play=$('#film'), frame=$('#movie iframe')
-play.onclick=()=>{
+function startClip(){
+ if(!movie.hidden)return
  ambience(false)
  play.hidden=true
  stage.classList.add('playing')
  movie.hidden=false
- frame.src='https://www.youtube-nocookie.com/embed/8cltrvKZKRU?autoplay=1&playsinline=1&rel=0'
+ frame.src='https://www.youtube-nocookie.com/embed/8cltrvKZKRU?autoplay=1&playsinline=1&rel=0&hl=fr&cc_lang_pref=fr'
  if(matchMedia('(orientation:landscape) and (max-height:550px)').matches) movie.scrollIntoView({block:'start'})
  else movie.scrollIntoView({block:'nearest'})
 }
+play.onclick=startClip
 function stopClip(){
  frame.removeAttribute('src')
  stage.classList.remove('playing')
@@ -179,7 +181,7 @@ form.addEventListener('submit',event=>{
  document.querySelector('#scene').hidden=false
  document.querySelector('h1').focus({preventScroll:true})
  window.scrollTo(0,0)
- ambience(true)
+ startClip()
 })
 
 </script></body></html>
