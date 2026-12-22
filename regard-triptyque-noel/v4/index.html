@@ -79,7 +79,8 @@ main{margin-top:0}
 .gift-letter.portrait-only{left:0;top:74.7%;width:20%;height:14.1%}
 .gift-letter.desktop-only{left:0;top:73.8%;width:11.3%;height:16.5%}
 @media (min-width:820px) and (orientation:landscape){
- .paysage{width:100%;max-width:none;margin:0 auto;box-shadow:none}
+ #scene{min-height:100vh;min-height:100svh;display:grid;place-items:center}
+ .paysage{width:min(90vw,159.91vh);width:min(90vw,159.91svh);max-width:none;margin:0 auto;box-shadow:none}
  #decor{aspect-ratio:1672/941}
  #film,#movie{left:19.74%;top:13.17%;width:58.5%;height:49.2%}
  #film:after{width:7%}#film:is(:hover,:focus-visible):after{width:8%}
