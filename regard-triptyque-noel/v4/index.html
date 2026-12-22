@@ -7,8 +7,7 @@
 img{display:block;width:100%;height:auto}h1{position:absolute;clip-path:inset(100%);margin:0}
 .hot{position:absolute;border-radius:12px}.hot:hover,.hot:focus-visible{box-shadow:inset 0 0 20px #ffbd6077}
 #film{left:4.9%;top:27.1%;width:89.6%;height:26.1%}
-nav{display:flex;justify-content:center;gap:12px;padding:12px;flex-wrap:wrap}
-nav button,dialog button,dialog a{display:inline-block;font:15px Georgia;padding:11px 16px;border:1px solid #dcb27388;border-radius:24px;text-decoration:none}
+dialog button,dialog a{display:inline-block;font:15px Georgia;padding:11px 16px;border:1px solid #dcb27388;border-radius:24px;text-decoration:none}
 dialog{background:#071526;color:#ffdfab;border:1px solid #b88d4c;padding:12px;width:min(96vw,1100px)}
 dialog::backdrop{background:#010710db}
 #letter{width:min(92vw,540px);background:#fff0d3;color:#421f0e;padding:24px;border:5px double #b88d4c;font:italic clamp(18px,3vw,23px)/1.5 Georgia;white-space:pre-line}
@@ -63,13 +62,37 @@ html:has(#letter[open]){overflow:hidden}
 .sky-star{position:absolute;z-index:1;pointer-events:none;width:var(--star-size,1.45%);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(210,235,255,.89) 7%,rgba(113,181,255,.45) 21%,rgba(105,153,255,.13) 43%,transparent 70%);animation:starTwinkle var(--star-duration,4s) var(--star-delay,0s) ease-in-out infinite;will-change:opacity,transform}
 @keyframes starTwinkle{0%,100%{opacity:.08;transform:translate(-50%,-50%) scale(.70)}22%{opacity:.38;transform:translate(-50%,-50%) scale(.95)}43%{opacity:.94;transform:translate(-50%,-50%) scale(1.28)}63%{opacity:.23;transform:translate(-50%,-50%) scale(.88)}80%{opacity:.56;transform:translate(-50%,-50%) scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.sky-star{animation:none;opacity:0}}
+
+/* Two independently composed layouts, not a narrow portrait enlarged on desktop. */
+.paysage{width:100%;max-width:941px}
+picture{display:block}#decor{width:100%;height:auto;aspect-ratio:942/1670}
+main{margin-top:0}
+#film:after{top:50%}
+.desktop-only{display:none!important}
+#fire-zone{position:absolute;z-index:3;left:61%;top:75%;width:25%;height:14%;border-radius:50%}
+#fire-open{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;padding:0}
+#fire-open:is(:hover,:focus-visible){box-shadow:0 0 23px #ffb74350}
+#fire-control{position:absolute;bottom:94%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;min-width:max-content;padding:5px;background:#19110dee;box-shadow:0 4px 20px #0009;border:1px solid #d9a967;border-radius:10px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .17s}
+#fire-zone.open #fire-control{visibility:visible;opacity:1;pointer-events:auto}
+#fire-toggle{font:14px/1.3 system-ui,sans-serif;color:#ffe5b7;padding:9px 12px;border-radius:6px}
+#fire-toggle:hover,#fire-toggle:focus-visible{background:#6e401e}
+#fire-status{font:12px system-ui;max-width:180px;color:#ffd6a1}
+#fire-status:empty{display:none}
+@media (min-width:820px) and (orientation:landscape){
+ .paysage{width:100%;max-width:none;margin:0 auto;box-shadow:none}
+ #decor{aspect-ratio:1672/941}
+ #film,#movie{left:19.74%;top:13.17%;width:58.5%;height:49.2%}
+ #film:after{width:7%}#film:is(:hover,:focus-visible):after{width:8%}
+ .portrait-only{display:none!important}.desktop-only{display:block!important}
+ #fire-zone{left:78.5%;top:69%;width:12.5%;height:23.5%}
+}
 </style>
 <body>
 <div id="gate">
 <div>
 <div class="seal" aria-hidden="true">▽</div>
 <div class="brand">BEGA SHADOW RESISTANCE</div>
-<div id="cover"><h2>Regard Triptyque</h2><p>Au bord de la rivière…</p></div>
+<div id="cover"><h2>Un cadeau de Noël</h2><p>Au bord de la rivière…</p></div>
 <form id="riddle" hidden>
 <label for="answer">Tu sais ce que j’aime chez toi ?</label>
 <p>Je te l’ai dit une fois…<br>Ça commence par un « S »…</p>
@@ -81,17 +104,18 @@ html:has(#letter[open]){overflow:hidden}
 
 <div id="scene" hidden>
 <div class="paysage"><main><h1 tabindex="-1">Regard Triptyque</h1>
-<img id="decor" src="decor-vivant-3.webp" width="941" height="1670" alt="Grand cadre doré sur un chevalet au bord de la rivière de montagne, poupée, cadeaux sous les arbres et feu de camp">
+<picture><source media="(min-width:820px) and (orientation:landscape)" srcset="decor-panoramique.webp" width="1672" height="941"><img id="decor" src="decor-mobile.webp" width="942" height="1670" alt="Grand cadre doré sur un chevalet au bord de la rivière de montagne, poupée, cadeaux sous les arbres et feu de camp"></picture>
 <canvas id="nature" aria-hidden="true"></canvas>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
-<div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></main></div>
-<nav><button id="audio">Ambiance sonore</button><button id="read">Lire la lettre</button></nav>
+<div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
+<div id="fire-zone"><button id="fire-open" aria-label="Options du bruit du feu" aria-controls="fire-control" aria-expanded="false"></button><div id="fire-control"><button id="fire-toggle" aria-pressed="false">Activer le bruit du feu</button><span id="fire-status" role="status"></span></div></div>
+</main></div>
 </div>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 
-<script defer src="nature.js?v=4"></script>
+<script defer src="nature.js?v=5"></script>
 <script>
-const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie'),sound=$('#audio')
+const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
 letter.querySelector('p').textContent=words
 letter.querySelector('button').onclick=()=>letter.close()
@@ -101,10 +125,9 @@ function openLetter(){
  if(!letter.open){letter.showModal();letter.scrollTop=0}
 }
 letter.onclose=()=>{ignoreHover=true;clearTimeout(hoverTimer)}
-$('#read').onclick=openLetter
-for(const [x,y,w,h] of [[0,74,16,11],[18,74,15,7],[3,85,15,6.6],[29,82,14,8]]){
+for(const [layout,x,y,w,h] of [['portrait-only',0,74,16,11],['portrait-only',18,74,15,7],['portrait-only',3,85,15,6.6],['portrait-only',29,82,14,8],['desktop-only',0,74.5,11,15],['desktop-only',14.9,75,7.8,8.2],['desktop-only',5.5,84,6,12],['desktop-only',18.1,82,6,11]]){
  let b=document.createElement('button')
- b.className='hot';b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
+ b.className='hot '+layout;b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
  b.setAttribute('aria-label','Ouvrir la lettre du cadeau')
  
  b.onpointerenter=e=>{
@@ -117,13 +140,13 @@ for(const [x,y,w,h] of [[0,74,16,11],[18,74,15,7],[3,85,15,6.6],[29,82,14,8]]){
  stage.append(b)
 }
 function light(x,y,w,h,style=''){
- let el=document.createElement('i');el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'+style+';animation-delay:-'+Math.random()*4+'s';stage.append(el);return el
+ let el=document.createElement('i');el.className='portrait-only';el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'+style+';animation-delay:-'+Math.random()*4+'s';stage.append(el);return el
 }
 // Pulsating warm light, aligned with the actual bulbs in the decor.
 const bulbs=[[189,224,1.10],[209,239,.82],[212,266,.95],[227,278,.82],[213,284,.80],[27,277,.85],[111,287,.80],[204,296,.78],[142,300,.82],[149,308,1],[187,308,.90],[109,311,.90],[90,312,.95],[203,315,.85],[94,326,.72],[75,341,.82],[82,343,.95],[64,354,.88],[45,359,1.20],[76,360,1.10],[15,391,.80],[32,401,.90],[891,215,.86],[916,226,1.10],[803,232,.92],[873,234,.92],[850,236,1.10],[773,247,.90],[802,252,1.10],[912,257,1.14],[929,260,1.08],[937,282,.83],[929,298,.97],[891,330,.92],[889,360,.72]];
 for(const [x,y,scale] of bulbs){
  const bulb=document.createElement('span');
- bulb.className='garland-light';bulb.setAttribute('aria-hidden','true');
+ bulb.className='garland-light portrait-only';bulb.setAttribute('aria-hidden','true');
  bulb.style.cssText='left:'+(100*x/941)+'%;top:'+(100*y/1670)+'%;--glow-size:'+(3.5*scale)+'%;--twinkle-duration:'+(2.3+Math.random()*3.7).toFixed(2)+'s;--twinkle-delay:'+(-Math.random()*6).toFixed(2)+'s';
  stage.append(bulb);
 }
@@ -131,38 +154,81 @@ for(let j=0;j<20;j++){
  light(65+Math.random()*13,86,.28,.2,'animation:spark '+(1+Math.random()*2)+'s infinite')
  light(55+Math.random()*11,63+Math.random()*10,Math.random()*4,.09,'animation-duration:.8s;box-shadow:0 0 3px coral')
 }
-for(let j=0;j<5;j++)light(62+j*3,76+Math.random()*2,9,10,'animation-duration:'+(Math.random()*.4+.24)+'s').className='fire'
+for(let j=0;j<5;j++)light(62+j*3,76+Math.random()*2,9,10,'animation-duration:'+(Math.random()*.4+.24)+'s').classList.add('fire')
 // The stars follow the real star positions of the scene.
 for(const [x,y,s] of [[610,162,1.4],[546,247,1.12],[540,201,0.95],[592,202,1.1],[395,130,0.9],[561,147,0.8],[568,204,0.85],[704,131,0.62],[520,162,0.7],[664,135,0.64],[703,191,0.76],[558,220,0.74],[422,268,0.63],[607,180,0.77],[616,134,0.68],[373,138,0.62],[687,204,0.68],[581,163,0.75],[647,204,0.6],[708,164,0.68],[417,132,0.6],[630,249,0.76],[671,232,0.6],[507,136,0.65],[509,191,0.6],[517,213,0.6],[580,218,0.73],[647,154,0.6],[585,269,0.65],[433,181,0.62]]){
  const star=document.createElement('span');
- star.className='sky-star';star.setAttribute('aria-hidden','true');
+ star.className='sky-star portrait-only';star.setAttribute('aria-hidden','true');
  star.style.cssText='left:'+(100*x/941)+'%;top:'+(100*y/1670)+'%;--star-size:'+(1.65*s)+'%;--star-duration:'+(2.6+Math.random()*5.5).toFixed(2)+'s;--star-delay:'+(-Math.random()*8).toFixed(2)+'s';
  stage.append(star);
 }
-let ac
-function ambience(on){
- try{
- if(!ac&&on){
- ac=new AudioContext()
- const n=ac.createBuffer(1,ac.sampleRate*6,ac.sampleRate),data=n.getChannelData(0)
- let stream=0,pop=0
- for(let j=0;j<data.length;j++){let v=Math.random()*2-1;stream=.975*stream+.025*v;pop=Math.random()<.00018 ? .16:pop*.993;data[j]=stream*.26+v*(.004+pop)}
- const source=ac.createBufferSource();source.buffer=n;source.loop=true;source.connect(ac.destination);source.start()
- }
- if(ac)on?ac.resume():ac.suspend()
- sound.textContent=on?'Couper le son':'Activer le son'
- }catch{sound.hidden=true}
+// The panoramic illustration uses its own positions for stars and light bulbs.
+for(const [x,y,scale] of [[71,69,.8],[97,40,1],[165,7,1],[211,31,.65],[242,26,.8],[247,54,1.1],[261,72,1.1],[298,41,.8],[336,27,.8],[237,124,1],[258,137,.9],[193,172,1],[152,197,1.1],[132,204,.8],[82,211,1.1],[55,230,.8],[20,253,1],[1379,126,.9],[1395,140,.9],[1422,147,1],[1448,155,1.1],[1474,156,1.15],[1500,153,.85],[1528,145,1],[1551,131,1],[1566,110,.85],[1579,171,1],[1597,177,.9],[1637,191,1.1],[1660,215,1.1],[1612,145,.7],[1641,77,1],[1652,51,1],[1606,31,.85],[1485,22,.8]]){
+ const bulb=document.createElement('span');bulb.className='garland-light desktop-only';bulb.setAttribute('aria-hidden','true');
+ bulb.style.cssText='left:'+(100*x/1672)+'%;top:'+(100*y/941)+'%;--glow-size:'+(2.2*scale)+'%;--twinkle-duration:'+(2.3+Math.random()*3.7).toFixed(2)+'s;--twinkle-delay:'+(-Math.random()*6).toFixed(2)+'s';stage.append(bulb);
 }
-sound.onclick=()=>ambience(!ac||ac.state!=='running')
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac)ambience(false)})
+for(const [x,y,scale] of [[406,10,.7],[458,36,.8],[514,12,.7],[572,50,1.1],[631,30,.7],[676,12,.84],[711,47,.8],[768,39,.8],[945,17,1.1],[953,51,.6],[982,31,.78],[1024,22,.74],[1111,49,1],[1148,35,.9],[1189,47,1.15],[1226,29,1.2],[1257,12,1.1],[1290,30,.9],[1345,54,.8],[220,192,.74],[237,220,.7],[197,249,.8],[258,250,.6],[1397,210,.8],[1432,196,.8],[1477,227,.8],[1516,205,.62],[1555,211,.74]]){
+ const star=document.createElement('span');star.className='sky-star desktop-only';star.setAttribute('aria-hidden','true');
+ star.style.cssText='left:'+(100*x/1672)+'%;top:'+(100*y/941)+'%;--star-size:'+(1.05*scale)+'%;--star-duration:'+(2.6+Math.random()*5.5).toFixed(2)+'s;--star-delay:'+(-Math.random()*8).toFixed(2)+'s';stage.append(star);
+}
+const fireZone=$('#fire-zone'),fireOpen=$('#fire-open'),fireToggle=$('#fire-toggle'),fireStatus=$('#fire-status')
+let ac,fireEnabled=false,fireBusy=false,fireGain
+function showFire(show){
+ fireZone.classList.toggle('open',show)
+ fireOpen.setAttribute('aria-expanded',String(show))
+}
+fireZone.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showFire(true)})
+fireZone.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!fireZone.contains(document.activeElement))showFire(false)})
+fireZone.addEventListener('focusin',()=>showFire(true))
+fireZone.addEventListener('focusout',e=>{if(!fireZone.contains(e.relatedTarget)&&!fireZone.matches(':hover'))showFire(false)})
+fireOpen.onclick=()=>{showFire(true);fireToggle.focus({preventScroll:true})}
+document.addEventListener('pointerdown',e=>{if(!fireZone.contains(e.target))showFire(false)})
+fireZone.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();fireOpen.blur();showFire(false)}})
+function makeCrackle(){
+ const Audio=window.AudioContext||window.webkitAudioContext
+ if(!Audio)throw Error('Audio non pris en charge')
+ ac=new Audio()
+ const buffer=ac.createBuffer(1,Math.round(ac.sampleRate*18),ac.sampleRate),data=buffer.getChannelData(0)
+ let low=0,mid=0,pop=0,popTone=0
+ for(let j=0;j<data.length;j++){
+  const v=Math.random()*2-1
+  low=.985*low+.015*v;mid=.82*mid+.18*v
+  if(Math.random()<22/ac.sampleRate){pop=.10+Math.random()*.23;popTone=Math.random()*2-1}
+  pop*=.989
+  data[j]=low*.23+mid*.075+pop*(.60*v+.40*popTone)
+ }
+ const fade=Math.round(ac.sampleRate*.04)
+ for(let j=0;j<fade;j++){data[j]*=j/fade;data[data.length-1-j]*=j/fade}
+ const src=ac.createBufferSource();src.buffer=buffer;src.loop=true
+ fireGain=ac.createGain();fireGain.gain.value=.55
+ src.connect(fireGain);fireGain.connect(ac.destination);src.start()
+}
+fireToggle.onclick=async()=>{
+ if(fireBusy)return
+ fireBusy=true;fireStatus.textContent=''
+ try{
+  if(fireEnabled){await ac.suspend();fireEnabled=false}
+  else{if(!ac)makeCrackle();await ac.resume();fireEnabled=ac.state==='running'}
+  fireToggle.setAttribute('aria-pressed',String(fireEnabled))
+  fireToggle.textContent=fireEnabled?'Désactiver le bruit du feu':'Activer le bruit du feu'
+  if(!fireEnabled&&ac.state!=='suspended')fireStatus.textContent='Son indisponible'
+ }catch{fireStatus.textContent='Son indisponible dans ce navigateur.'}
+ finally{fireBusy=false}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!ac||!fireEnabled)return
+ if(document.hidden)ac.suspend().catch(()=>{})
+ else ac.resume().catch(()=>{})
+})
+const wide=matchMedia('(min-width:820px) and (orientation:landscape)')
 const play=$('#film'), frame=$('#movie iframe')
 function startClip(){
  if(!movie.hidden)return
- ambience(false)
  play.hidden=true
  stage.classList.add('playing')
  movie.hidden=false
- frame.src='https://www.youtube-nocookie.com/embed/8cltrvKZKRU?autoplay=1&playsinline=1&rel=0&hl=fr&cc_lang_pref=fr'
+ frame.src='https://www.youtube-nocookie.com/embed/8cltrvKZKRU?autoplay=1&playsinline=1&rel=0&hl=fr&cc_lang_pref=fr&cc_load_policy=0'
+ if(wide.matches)return
  if(matchMedia('(orientation:landscape) and (max-height:550px)').matches) movie.scrollIntoView({block:'start'})
  else movie.scrollIntoView({block:'nearest'})
 }
@@ -179,7 +245,7 @@ window.addEventListener('resize',()=>{
  if(innerWidth===lastWidth)return
  lastWidth=innerWidth
  clearTimeout(resizeTimer)
- resizeTimer=setTimeout(()=>{if(!movie.hidden)movie.scrollIntoView({block:'center'})},200)
+ resizeTimer=setTimeout(()=>{if(!movie.hidden&&!wide.matches)movie.scrollIntoView({block:'center'})},200)
 })
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!letter.open&&!movie.hidden)stopClip()})
 const form=document.querySelector('#riddle'),answer=document.querySelector('#answer')
@@ -205,3 +271,4 @@ form.addEventListener('submit',event=>{
 })
 
 </script></body></html>
+

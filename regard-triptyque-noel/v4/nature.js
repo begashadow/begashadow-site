@@ -5,13 +5,13 @@
   if (!canvas || !img) return;
   const scene = document.getElementById('scene');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const VW = 941, VH = 1671;
+  let VW = 941, VH = 1670, profile = null;
   const ctx = canvas.getContext('2d', {alpha:true});
   if (!ctx) return;
   const layer = document.createElement('canvas'), lc = layer.getContext('2d');
   if (!lc) return;
   let masks = {}, width = 0, height = 0, sx = 1, sy = 1, frame = 0, last = 0;
-  const region = {
+  const portraitRegion = {
     cloud: [
       [[520,353],[551,335],[594,323],[630,314],[671,313],[708,322],[738,305],[771,289],[813,282],[849,287],[861,300],[852,321],[820,329],[792,333],[759,344],[720,354],[681,360],[634,361],[585,365],[547,366]]
     ],
@@ -23,6 +23,47 @@
     fire: [
       [[577,1450],[606,1417],[623,1383],[617,1360],[630,1324],[626,1300],[650,1260],[662,1277],[675,1297],[685,1323],[687,1361],[705,1391],[731,1378],[746,1400],[762,1420],[807,1430],[795,1469],[747,1476],[708,1482],[667,1479],[626,1483],[595,1469]]
     ]
+  };
+  const portrait = {
+    width:941,height:1670, region:portraitRegion,
+    easel:[[[240,938],[305,938],[220,1255],[145,1255]],[[634,938],[685,938],[797,1302],[727,1302]],[[445,950],[497,950],[497,1330],[445,1330]]],
+    rocks:[[426,1151,54,19,.02],[531,1092,52,22,0],[607,1098,13,9,0],[353,1137,28,10,0],[550,1261,43,23,-.1],[724,1225,31,48,.1],[490,1249,26,17,0],[511,1585,43,28,0],[643,1602,25,12,0],[747,1590,64,24,0],[856,1612,29,11,0]],
+    cloudCrops:[[475,268,425,119]],
+    waterBands:[[1038,1282,12,2],[1575,1670,19,3]],
+    tracks:[
+      {points:[[261,1055],[324,1070],[350,1094],[410,1128]],spread:40,count:27,speed:.64,length:7,foam:true},
+      {points:[[358,1064],[388,1089],[432,1114],[424,1136]],spread:28,count:18,speed:.55,length:7,foam:true},
+      {points:[[368,1110],[381,1143],[354,1174],[380,1214],[425,1255]],spread:105,count:30,speed:.25,length:12},
+      {points:[[567,1087],[606,1126],[587,1165],[615,1212],[641,1260]],spread:130,count:38,speed:.29,length:14,warm:true},
+      {points:[[580,1585],[620,1611],[659,1633],[668,1670]],spread:125,count:23,speed:.47,length:17,warm:true}
+    ],
+    fire:[550,1240,310,1490,679,1425,108]
+  };
+  const desktop = {
+    width:1672,height:941,
+    region:{
+      cloud:[
+        [[87,305],[117,313],[143,316],[169,304],[204,308],[235,321],[272,328],[276,355],[247,359],[211,350],[178,337],[145,332],[112,328]],
+        [[1366,329],[1393,323],[1418,333],[1440,323],[1462,324],[1483,310],[1502,313],[1521,300],[1540,307],[1564,303],[1594,296],[1608,307],[1599,326],[1567,340],[1540,346],[1507,350],[1474,354],[1441,351],[1402,366],[1367,375]]
+      ],
+      water:[
+        [[410,672],[567,670],[694,677],[790,681],[892,691],[1001,694],[1119,710],[1167,700],[1215,722],[1302,737],[1347,755],[1328,784],[1286,799],[1215,820],[1162,842],[1126,856],[1053,850],[1011,826],[986,827],[931,817],[875,823],[824,836],[755,828],[712,844],[662,817],[598,813],[535,818],[500,791],[479,766],[448,746],[430,724]],
+        [[867,866],[911,862],[952,861],[1000,868],[1051,856],[1103,864],[1148,862],[1196,881],[1204,910],[1168,924],[1190,941],[913,941],[923,927],[882,908],[851,883]]
+      ],
+      fire:[[[1315,854],[1322,813],[1344,782],[1350,752],[1359,721],[1374,690],[1384,659],[1397,683],[1408,709],[1419,718],[1413,752],[1435,769],[1451,791],[1481,806],[1506,834],[1513,866],[1477,879],[1427,886],[1386,868],[1351,870]]]
+    },
+    easel:[[[632,648],[677,648],[588,864],[543,864]],[[995,648],[1034,648],[1125,862],[1080,863]],[[815,648],[854,648],[854,864],[815,864]]],
+    rocks:[[790,700,45,16,0],[881,706,41,14,0],[1216,705,67,23,0],[692,751,62,22,0],[460,789,59,40,.4],[771,842,48,20,-.1],[985,858,60,24,.03],[1178,850,43,22,-.2],[1008,904,58,29,.05],[883,919,79,32,0],[1156,925,64,23,0],[1115,820,45,15,0],[612,820,41,13,0],[1069,706,39,16,0]],
+    cloudCrops:[[67,285,211,90],[1362,285,294,101]],
+    waterBands:[[668,859,12,2],[857,941,16,2]],
+    tracks:[
+      {points:[[438,681],[479,702],[498,723],[564,747],[587,786]],spread:76,count:38,speed:.48,length:10,foam:true},
+      {points:[[685,679],[715,698],[757,718],[763,761],[753,818]],spread:110,count:40,speed:.33,length:13},
+      {points:[[939,693],[944,733],[961,768],[943,817],[955,857],[972,924]],spread:99,count:45,speed:.3,length:14,warm:true},
+      {points:[[1141,733],[1194,758],[1166,793],[1113,825],[1134,867]],spread:119,count:31,speed:.24,length:12},
+      {points:[[947,864],[1004,896],[1036,924],[1040,941]],spread:92,count:25,speed:.5,length:16,warm:true}
+    ],
+    fire:[1290,649,244,886,1411,820,90]
   };
   function path(p, points) {
     p.beginPath();
@@ -42,8 +83,8 @@
       g.globalCompositeOperation='destination-out';
       g.filter='blur('+Math.max(1,3*sx)+'px)';
       // Keep the legs of the restored wooden easel entirely static.
-      for(const points of [[[240,938],[305,938],[220,1255],[145,1255]],[[634,938],[685,938],[797,1302],[727,1302]],[[445,950],[497,950],[497,1330],[445,1330]]]){path(g,points);g.fill();}
-      for (const [x,y,rx,ry,angle] of [[426,1151,54,19,.02],[531,1092,52,22,0],[607,1098,13,9,0],[353,1137,28,10,0],[550,1261,43,23,-.1],[724,1225,31,48,.1],[490,1249,26,17,0],[511,1585,43,28,0],[643,1602,25,12,0],[747,1590,64,24,0],[856,1612,29,11,0]]) {
+      for(const points of profile.easel){path(g,points);g.fill();}
+      for (const [x,y,rx,ry,angle] of profile.rocks) {
         g.beginPath();g.ellipse(x,y,rx,ry,angle,0,Math.PI*2);g.fill();
       }
     }
@@ -51,6 +92,8 @@
   }
   function resize() {
     if (!img.complete || !img.naturalWidth || !canvas.clientWidth) return false;
+    const current = img.naturalWidth > img.naturalHeight ? desktop : portrait;
+    if(profile!==current){profile=current;VW=current.width;VH=current.height;width=0;height=0;}
     const w = Math.min(VW, Math.max(320, Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1,1.4))));
     const h = Math.round(w * VH / VW);
     if (w === width && h === height) return true;
@@ -59,7 +102,7 @@
     canvas.height=layer.height=h;
     ctx.setTransform(sx,0,0,sy,0,0);
     lc.setTransform(sx,0,0,sy,0,0);
-    masks = {cloud:createMask('cloud',region.cloud,10),water:createMask('water',region.water,5),fire:createMask('fire',region.fire,13)};
+    masks = {cloud:createMask('cloud',profile.region.cloud,10),water:createMask('water',profile.region.water,5),fire:createMask('fire',profile.region.fire,13)};
     return true;
   }
   function prep() {
@@ -86,63 +129,76 @@
     prep();
     const dx=26*Math.sin(t*.105)+7*Math.sin(t*.177);
     const dy=3*Math.sin(t*.19);
-    sample(475,268,425,119,dx,dy);
+    for (const [x,y,w,h] of profile.cloudCrops) sample(x,y,w,h,dx,dy);
     composite('cloud',.96);
   }
-  // Flowing water: moving texture, small ripple displacements and highlights
-  // clipped to the river. The banks, frame and rocks remain still.
-  const seeds = Array.from({length:94},(_,i)=>{
-    const rnd=n=>{let x=Math.sin(n*17.277+4.29)*43758.54;return x-Math.floor(x);};
-    return {phase:rnd(i+1),spread:rnd(i+300),speed:.085+rnd(i+500)*.1,len:6+rnd(i+700)*23,bright:rnd(i+1000)};
-  });
+  // Water moves downstream from the waterfall, never back-and-forth like surf.
+  // Two staggered moving texture phases are crossfaded to avoid a visible reset.
+  const rnd=n=>{const x=Math.sin(n*17.277+4.29)*43758.54;return x-Math.floor(x);};
+  function advect(phase,opacity) {
+    lc.globalAlpha=opacity;
+    for (const [start,end,maxAdvance,sideDrift] of profile.waterBands) {
+      for(let y=start;y<end;y+=5) {
+        const near=(y-start)/Math.max(1,end-start);
+        const advance=phase*maxAdvance*(.65+.5*near);
+        const from=Math.max(0,Math.min(VH-6,y-advance));
+        const dx=phase*sideDrift*(.3+.7*near);
+        lc.drawImage(img,0,from*img.naturalHeight/VH,img.naturalWidth,6*img.naturalHeight/VH,dx,y,VW,6);
+      }
+    }
+    lc.globalAlpha=1;
+  }
+  function along(points,u) {
+    const step=Math.min(points.length-2,Math.floor(u*(points.length-1)));
+    const a=points[step],b=points[step+1],f=u*(points.length-1)-step;
+    return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,dx:b[0]-a[0],dy:b[1]-a[1]};
+  }
   function water(t) {
     prep();
-    for (const [a,b] of [[1035,1282],[1575,1671]]) {
-      for (let y=a;y<b;y+=4) {
-        const near=(y-a)/(b-a);
-        const dx=(1.6+near*4.1)*Math.sin(y*.109-t*3.2)+1.7*Math.sin(y*.045+t*2.2);
-        const dy=(1.2+near*2.7)*Math.sin(y*.094-t*4.8);
-        const from=Math.max(0,Math.min(VH-5,y-dy));
-        lc.drawImage(img,0,from*img.naturalHeight/VH,img.naturalWidth,Math.min(5,VH-from)*img.naturalHeight/VH,dx,y,VW,5.1);
+    const p1=(t*.97)%1,p2=(p1+.5)%1;
+    const fade=Math.pow(Math.sin(Math.PI*p2),2);
+    advect(p1,1);advect(p2,fade);
+    // Foam flecks and warm reflections follow curving current paths downstream.
+    // They become larger in the foreground; there are no transverse sine waves.
+    for(let j=0;j<profile.tracks.length;j++){
+      const track=profile.tracks[j];
+      for(let i=0;i<track.count;i++){
+        const seed=j*113+i+1;
+        const speed=track.speed*(.86+rnd(seed+51)*.38);
+        const p=(rnd(seed)+t*speed)%1;
+        const pos=along(track.points,p);
+        const norm=Math.hypot(pos.dx,pos.dy)||1;
+        const vx=pos.dx/norm,vy=pos.dy/norm;
+        const spread=(rnd(seed+141)-.5)*track.spread*(.72+.6*p);
+        const x=pos.x-vy*spread,y=pos.y+vx*spread;
+        const len=track.length*(.38+.92*p)*(.5+rnd(seed+300));
+        const alpha=Math.sin(Math.PI*p)*(track.foam ? .12+rnd(seed+470)*.20:.045+rnd(seed+470)*.12);
+        const color=track.warm?'255,190,101':'202,233,255';
+        const gx=x-vx*len,gy=y-vy*len,tx=x+vx*len*.38,ty=y+vy*len*.38;
+        const g=lc.createLinearGradient(gx,gy,tx,ty);
+        g.addColorStop(0,'rgba('+color+',0)');
+        g.addColorStop(.68,'rgba('+color+','+alpha+')');
+        g.addColorStop(1,'rgba('+color+',0)');
+        lc.strokeStyle=g;lc.lineWidth=(track.foam?1.25:.74)*(.7+p);lc.lineCap='round';
+        lc.beginPath();lc.moveTo(gx,gy);lc.lineTo(tx,ty);lc.stroke();
       }
     }
-    // Specular ripples expand and travel from upstream to the foreground.
-    for (let i=0;i<seeds.length;i++) {
-      const s=seeds[i]; const progress=(s.phase+t*s.speed)%1;
-      let y, x, scale, warm;
-      if(i<72){
-        y=1049+progress*218;
-        x=410+progress*94+(s.spread-.5)*(210+progress*250);
-        scale=.45+.9*progress;warm=x>545&&x<670;
-      }else{
-        y=1590+progress*86;
-        x=665+(s.spread-.5)*(150+progress*260);
-        scale=.9+progress*.75;warm=true;
-      }
-      const alpha=Math.sin(progress*Math.PI)*(.045+s.bright*.12);
-      const len=s.len*scale;
-      const grad=lc.createLinearGradient(x-len,y,x+len,y);
-      grad.addColorStop(0,'rgba(255,255,255,0)');
-      grad.addColorStop(.5,warm?'rgba(255,197,114,'+alpha+')':'rgba(198,229,255,'+alpha+')');
-      grad.addColorStop(1,'rgba(255,255,255,0)');
-      lc.strokeStyle=grad;lc.lineWidth=.65+progress*.85;
-      lc.beginPath();lc.moveTo(x-len,y);lc.quadraticCurveTo(x,y+Math.sin(t*5+i)*1.8,x+len,y+.45);lc.stroke();
-    }
-    composite('water',.95);
+    composite('water',.96);
   }
   function fire(t) {
     prep();
-    for(let y=1240;y<1490;y+=5) {
-      const top=Math.max(0,(1475-y)/230);
+    const [x0,y0,w,y1,gx,gy,radius]=profile.fire;
+    for(let y=y0;y<y1;y+=5) {
+      const top=Math.max(0,(y1-y)/(y1-y0));
       const dx=(1.8+top*8.4)*Math.sin(y*.086+t*7.2)+top*4*Math.sin(y*.043-t*5.1);
       const dy=2.5*Math.sin(y*.073+t*8.5);
       const from=Math.max(0,Math.min(VH-6,y+dy));
-      lc.drawImage(img,550,from*img.naturalHeight/VH,310,6*img.naturalHeight/VH,550+dx,y,310,6);
+      lc.drawImage(img,x0*img.naturalWidth/VW,from*img.naturalHeight/VH,w*img.naturalWidth/VW,6*img.naturalHeight/VH,x0+dx,y,w,6);
     }
-    const glow=lc.createRadialGradient(679,1425,0,679,1425,108);
+    const glow=lc.createRadialGradient(gx,gy,0,gx,gy,radius);
     glow.addColorStop(0,'rgba(255,211,91,'+(0.03+0.035*(1+Math.sin(t*9.2)))+')');
     glow.addColorStop(1,'rgba(255,118,20,0)');
-    lc.fillStyle=glow;lc.fillRect(560,1280,270,205);
+    lc.fillStyle=glow;lc.fillRect(gx-radius,gy-radius,radius*2,radius*2);
     composite('fire',.95);
   }
   function tick(ts) {
@@ -171,3 +227,4 @@
   window.addEventListener('resize',update);
   update();
 })();
+
