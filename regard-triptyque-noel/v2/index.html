@@ -39,6 +39,9 @@ i{position:absolute;pointer-events:none;border-radius:50%;background:#ffdf92;box
 #gate :focus-visible{outline:2px solid ivory;outline-offset:4px}
 #hint{min-height:24px;font:15px system-ui;color:#ffd9ac}
 @media(prefers-reduced-motion:reduce){#cover:after{animation:none}}
+#letter{position:fixed;inset:0;margin:auto;max-height:85svh;overflow:auto;overscroll-behavior:contain}
+#letter button{background:#ffefd0;color:#441c09;border-color:#985531;position:sticky;bottom:0}
+html:has(#letter[open]){overflow:hidden}
 </style>
 <body>
 <div id="gate">
@@ -70,15 +73,25 @@ const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
 letter.querySelector('p').textContent=words
 letter.querySelector('button').onclick=()=>letter.close()
-$('#read').onclick=()=>letter.showModal()
+let hoverTimer,ignoreHover=false
+function openLetter(){
+ clearTimeout(hoverTimer)
+ if(!letter.open){letter.showModal();letter.scrollTop=0}
+}
+letter.onclose=()=>{ignoreHover=true;clearTimeout(hoverTimer)}
+$('#read').onclick=openLetter
 for(const [x,y,w,h] of [[6,63,12,12],[13,75,14,6],[1,81,27,6],[35,76,19,13]]){
  let b=document.createElement('button')
  b.className='hot';b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
  b.setAttribute('aria-label','Ouvrir la lettre du cadeau')
  
- b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!letter.open)letter.show()}
- b.onpointerleave=()=>{if(!letter.matches(':modal'))letter.close()}
- b.onclick=()=>{letter.close();letter.showModal()}
+ b.onpointerenter=e=>{
+ clearTimeout(hoverTimer)
+ if(e.pointerType==='mouse'&&!ignoreHover&&!letter.open)hoverTimer=setTimeout(openLetter,550)
+ }
+ b.onpointerleave=()=>{clearTimeout(hoverTimer);ignoreHover=false}
+ b.onpointerdown=()=>clearTimeout(hoverTimer)
+ b.onclick=openLetter
  stage.append(b)
 }
 function light(x,y,w,h,style=''){
