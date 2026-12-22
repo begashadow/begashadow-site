@@ -53,6 +53,10 @@ html:has(#letter[open]){overflow:hidden}
 @media (orientation:landscape) and (max-height:550px){
  main{max-width:calc((100svh - 66px)*2.12)}
 }
+main{overflow:clip}
+#petiteToile{position:absolute;left:84.35%;top:66.84%;width:18%;height:12.75%;transform-origin:top left;transform:matrix(1,.106,-.22,1,0,0);box-shadow:1px 3px 4px #160800bd;pointer-events:none}
+#peinture{width:100%;height:100%;filter:brightness(.91)}
+#petiteToile:after{content:'';position:absolute;inset:0;background:linear-gradient(48deg,#ff982e55,transparent 58%,#160d131a);box-shadow:inset 1px 1px 1px #fff5da99,inset -2px -2px 2px #32171085}
 </style>
 <body>
 <div id="gate">
@@ -72,13 +76,14 @@ html:has(#letter[open]){overflow:hidden}
 <div id="scene" hidden>
 <main><h1 tabindex="-1">Regard Triptyque</h1>
 <img id="decor" width="941" height="1672" alt="Tableau sur un chevalet au bord de la rivière, cadeaux sous les arbres et feu de camp">
+<div id="petiteToile"><img id="peinture" alt="Tableau gris bleu aux lignes noires, blanches et dorées, avec un carré argenté"></div>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"></button>
 <div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe><div class="controls"><button type="button">Fermer le clip</button><a href="https://youtu.be/8cltrvKZKRU" target="_blank" rel="noopener">Voir sur YouTube ↗</a></div></div></main>
 <nav><button id="audio">Ambiance sonore</button><button id="read">Lire la lettre</button></nav>
 </div>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 
-<script defer src="decor.js"></script>
+<script defer src="decor.js"></script><script defer src="tableau.js"></script>
 <script>
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie'),sound=$('#audio')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
