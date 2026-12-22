@@ -131,12 +131,18 @@ function ambience(on){
 sound.onclick=()=>ambience(!ac||ac.state!=='running')
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac)ambience(false)})
 const play=$('#film'), frame=$('#movie iframe')
+const testVideo=location.hash.match(/^#youtube=([A-Za-z0-9_-]{11})$/)
+if(testVideo){
+ const direct=$('#movie a')
+ direct.href='https://youtu.be/'+testVideo[1]
+ direct.textContent='Voir sur YouTube ↗'
+}
 play.onclick=()=>{
  ambience(false)
  play.hidden=true
  stage.classList.add('playing')
  movie.hidden=false
- frame.src='https://drive.google.com/file/d/126EbG30TIaZqlpasNMDoBj-CBDs__mBD/preview?autoplay=1'
+ frame.src=testVideo?'https://www.youtube-nocookie.com/embed/'+testVideo[1]+'?autoplay=1&playsinline=1&rel=0':'https://drive.google.com/file/d/126EbG30TIaZqlpasNMDoBj-CBDs__mBD/preview?autoplay=1'
  if(matchMedia('(orientation:landscape) and (max-height:550px)').matches) movie.scrollIntoView({block:'start'})
  else movie.scrollIntoView({block:'nearest'})
 }
