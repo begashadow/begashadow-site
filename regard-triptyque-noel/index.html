@@ -23,10 +23,16 @@ svg{display:block;width:119%;margin:1% -9.5% 0}body{overflow-x:clip}
 .playCue{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:clamp(54px,9vw,78px);aspect-ratio:1;height:fit-content;min-height:clamp(54px,9vw,78px);border:2px solid #ffd78b;border-radius:50%;color:#ffeac2;background:#160e08ed;box-shadow:0 0 24px #e99f4455;pointer-events:none}
 .playCue:before{content:'';border-block:12px solid transparent;border-left:20px solid currentColor;margin-left:5px}
 section:focus-within .playCue,.playCue[hidden]{display:none}
+.mobileWatch{display:none}
+@media(max-width:820px),(pointer:coarse){
+.mobileWatch{display:block;width:fit-content;margin:14px auto 8px;padding:12px 19px;border-radius:28px;border:1px solid #deb477;background:#23160f;color:#ffe5ac;text-decoration:none;font:600 15px/1.4 system-ui}
+.mobileWatch:focus-visible{outline:3px solid white}
+}
 </style>
 <header><a href="/">▽ &nbsp; BEGA Shadow Resistance</a></header>
 <h1>Regard Triptyque</h1>
 <main><section><iframe title="Regard Triptyque — clip de BEGA" src="https://drive.google.com/file/d/126EbG30TIaZqlpasNMDoBj-CBDs__mBD/preview?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><span class="playCue" aria-hidden="true"></span></section>
+<a class="mobileWatch" href="https://drive.google.com/file/d/126EbG30TIaZqlpasNMDoBj-CBDs__mBD/view?usp=sharing" target="_blank" rel="noopener noreferrer">▶  Lire dans Google Drive</a>
 <script>
 const player=document.querySelector('section iframe'),cue=document.querySelector('.playCue')
 function checkFocus(){if(document.activeElement===player)cue.hidden=true}
