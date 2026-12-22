@@ -102,7 +102,7 @@
     canvas.height=layer.height=h;
     ctx.setTransform(sx,0,0,sy,0,0);
     lc.setTransform(sx,0,0,sy,0,0);
-    masks = {cloud:createMask('cloud',profile.region.cloud,10),fire:createMask('fire',profile.region.fire,13)};
+    masks = {cloud:createMask('cloud',profile.region.cloud,10),water:createMask('water',profile.region.water,5),fire:createMask('fire',profile.region.fire,13)};
     return true;
   }
   function prep() {
@@ -132,6 +132,57 @@
     for (const [x,y,w,h] of profile.cloudCrops) sample(x,y,w,h,dx,dy);
     composite('cloud',.96);
   }
+  // Flowing water: moving texture, small ripple displacements and highlights
+  // clipped to the river. The banks, frame and rocks remain still.
+  const seeds = Array.from({length:94},(_,i)=>{
+    const rnd=n=>{let x=Math.sin(n*17.277+4.29)*43758.54;return x-Math.floor(x);};
+    return {phase:rnd(i+1),spread:rnd(i+300),speed:.085+rnd(i+500)*.1,len:6+rnd(i+700)*23,bright:rnd(i+1000)};
+  });
+  function water(t) {
+    prep();
+    for (const [a,b] of (profile===portrait?[[1035,1282],[1575,1670]]:[[668,859],[857,941]])) {
+      for (let y=a;y<b;y+=4) {
+        const near=(y-a)/(b-a);
+        const dx=(1.6+near*4.1)*Math.sin(y*.109-t*3.2)+1.7*Math.sin(y*.045+t*2.2);
+        const dy=(1.2+near*2.7)*Math.sin(y*.094-t*4.8);
+        const from=Math.max(0,Math.min(VH-5,y-dy));
+        lc.drawImage(img,0,from*img.naturalHeight/VH,img.naturalWidth,Math.min(5,VH-from)*img.naturalHeight/VH,dx,y,VW,5.1);
+      }
+    }
+    // Specular ripples expand and travel from upstream to the foreground.
+    for (let i=0;i<seeds.length;i++) {
+      const s=seeds[i]; const progress=(s.phase+t*s.speed)%1;
+      let y, x, scale, warm;
+      if(profile===desktop){
+        if(i<72){
+          y=678+progress*181;
+          x=785+progress*115+(s.spread-.5)*(660+progress*120);
+          scale=.45+.9*progress;warm=x>900&&x<1000;
+        }else{
+          y=865+progress*76;
+          x=1015+(s.spread-.5)*(160+progress*150);
+          scale=.9+progress*.75;warm=true;
+        }
+      }else if(i<72){
+        y=1049+progress*218;
+        x=410+progress*94+(s.spread-.5)*(210+progress*250);
+        scale=.45+.9*progress;warm=x>545&&x<670;
+      }else{
+        y=1590+progress*86;
+        x=665+(s.spread-.5)*(150+progress*260);
+        scale=.9+progress*.75;warm=true;
+      }
+      const alpha=Math.sin(progress*Math.PI)*(.045+s.bright*.12);
+      const len=s.len*scale;
+      const grad=lc.createLinearGradient(x-len,y,x+len,y);
+      grad.addColorStop(0,'rgba(255,255,255,0)');
+      grad.addColorStop(.5,warm?'rgba(255,197,114,'+alpha+')':'rgba(198,229,255,'+alpha+')');
+      grad.addColorStop(1,'rgba(255,255,255,0)');
+      lc.strokeStyle=grad;lc.lineWidth=.65+progress*.85;
+      lc.beginPath();lc.moveTo(x-len,y);lc.quadraticCurveTo(x,y+Math.sin(t*5+i)*1.8,x+len,y+.45);lc.stroke();
+    }
+    composite('water',.95);
+  }
   function fire(t) {
     prep();
     const [x0,y0,w,y1,gx,gy,radius]=profile.fire;
@@ -155,7 +206,7 @@
       last=ts;
       ctx.clearRect(0,0,VW,VH);
       const t=ts/1000;
-      clouds(t);fire(t);
+      clouds(t);water(t);fire(t);
     }
     frame=requestAnimationFrame(tick);
   }
