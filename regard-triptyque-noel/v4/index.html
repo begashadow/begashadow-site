@@ -14,8 +14,6 @@ dialog::backdrop{background:#010710db}
 #letter{width:min(92vw,540px);background:#fff0d3;color:#421f0e;padding:24px;border:5px double #b88d4c;font:italic clamp(18px,3vw,23px)/1.5 Georgia;white-space:pre-line}
 #movie{position:absolute;left:4.9%;top:27.1%;width:89.6%;height:26.1%;z-index:2;background:#000}
 iframe{display:block;width:100%;height:100%;border:0}
-.controls{position:absolute;top:calc(100% + 6px);left:-4%;width:108%;display:flex;justify-content:center;gap:6px}
-.controls>*{background:#031221ed;color:#ffe1a3;font:clamp(12px,2.7vw,15px) system-ui;text-decoration:none;padding:9px 10px;border:1px solid #deb477;border-radius:22px}
 #movie:fullscreen{inset:0;width:100%;height:100%}
 i{position:absolute;pointer-events:none;border-radius:50%;background:#ffdf92;box-shadow:0 0 9px 3px #ff952a;animation:glow 2s infinite alternate;mix-blend-mode:screen}
 @keyframes glow{from{opacity:.07}to{opacity:.95}}
@@ -45,16 +43,14 @@ html:has(#letter[open]){overflow:hidden}
 @media (max-width:820px),(pointer:coarse),(orientation:landscape) and (max-height:550px){
  main{width:100%;max-width:941px}
  #movie{scroll-margin-top:8px}
- .controls{left:-4%;width:108%;gap:5px}
- .controls>*{min-height:42px;display:grid;place-items:center;padding:6px 10px}
  main.playing i{display:none}
  main.playing .hot{box-shadow:none}
 }
 @media (orientation:landscape) and (max-height:550px){
  main{max-width:calc((100svh - 66px)*2.12)}
 }
-main{overflow:clip}
-#petiteToile{position:absolute;left:84.35%;top:66.84%;width:18%;height:12.75%;transform-origin:top left;transform:matrix(1,.106,-.22,1,0,0);box-shadow:1px 3px 4px #160800bd;pointer-events:none}
+main{overflow:clip;container-type:inline-size}
+#petiteToile{position:absolute;left:77%;top:66.6%;width:24%;height:14.2%;transform-origin:center;transform:matrix(1,-.09,.135,1,0,0);transform:perspective(85cqw) matrix(1,-.09,.135,1,0,0) rotateY(-16deg);box-shadow:1px 3px 4px #160800bd;pointer-events:none}
 #peinture{width:100%;height:100%;filter:brightness(.91)}
 #petiteToile:after{content:'';position:absolute;inset:0;background:linear-gradient(48deg,#ff982e55,transparent 58%,#160d131a);box-shadow:inset 1px 1px 1px #fff5da99,inset -2px -2px 2px #32171085}
 </style>
@@ -78,7 +74,7 @@ main{overflow:clip}
 <img id="decor" width="941" height="1672" alt="Tableau sur un chevalet au bord de la rivière, cadeaux sous les arbres et feu de camp">
 <div id="petiteToile"><img id="peinture" alt="Tableau gris bleu aux lignes noires, blanches et dorées, avec un carré argenté"></div>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"></button>
-<div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe><div class="controls"><button type="button">Fermer le clip</button><a href="https://youtu.be/8cltrvKZKRU" target="_blank" rel="noopener">Voir sur YouTube ↗</a></div></div></main>
+<div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></main>
 <nav><button id="audio">Ambiance sonore</button><button id="read">Lire la lettre</button></nav>
 </div>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
@@ -152,8 +148,6 @@ function stopClip(){
  play.hidden=false
  play.focus({preventScroll:true})
 }
-$('#movie button').onclick=stopClip
-$('#movie a').addEventListener('click',stopClip)
 let lastWidth=innerWidth,resizeTimer
 window.addEventListener('resize',()=>{
  if(innerWidth===lastWidth)return
