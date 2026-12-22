@@ -42,7 +42,7 @@
       g.globalCompositeOperation='destination-out';
       g.filter='blur('+Math.max(1,3*sx)+'px)';
       // Keep the legs of the restored wooden easel entirely static.
-      for(const points of [[[240,938],[305,938],[220,1255],[145,1255]],[[634,938],[685,938],[797,1302],[727,1302]]]){path(g,points);g.fill();}
+      for(const points of [[[240,938],[305,938],[220,1255],[145,1255]],[[634,938],[685,938],[797,1302],[727,1302]],[[469,950],[511,950],[586,1312],[541,1312]]]){path(g,points);g.fill();}
       for (const [x,y,rx,ry,angle] of [[426,1151,54,19,.02],[531,1092,52,22,0],[607,1098,13,9,0],[353,1137,28,10,0],[550,1261,43,23,-.1],[724,1225,31,48,.1],[490,1249,26,17,0],[511,1585,43,28,0],[643,1602,25,12,0],[747,1590,64,24,0],[856,1612,29,11,0]]) {
         g.beginPath();g.ellipse(x,y,rx,ry,angle,0,Math.PI*2);g.fill();
       }
