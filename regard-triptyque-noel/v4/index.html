@@ -56,6 +56,10 @@ html:has(#letter[open]){overflow:hidden}
 #film img{width:100%;height:100%;object-fit:cover}
 #film:after{content:'';position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);width:10%;aspect-ratio:1;border:2px solid #ffdc8d;border-radius:50%;background:#160b03e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath fill='%23ffdc8d' d='M18 12L39 25L18 38Z'/%3E%3C/svg%3E") center/contain;box-shadow:0 2px 12px #000}
 #film:is(:hover,:focus-visible):after{width:11%;border-color:white}
+.garland-light{position:absolute;z-index:1;pointer-events:none;width:var(--glow-size,3.4%);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,252,219,.98) 0%,rgba(255,218,137,.88) 12%,rgba(255,170,55,.56) 25%,rgba(255,135,24,.17) 44%,transparent 70%);animation:garlandTwinkle var(--twinkle-duration,3.6s) var(--twinkle-delay,0s) ease-in-out infinite;will-change:opacity,transform}
+.garland-light::after{content:'';position:absolute;inset:34%;border-radius:50%;background:#fff6d0;box-shadow:0 0 5px #fff4b8,0 0 13px #ffb84f}
+@keyframes garlandTwinkle{0%,100%{opacity:.16;transform:translate(-50%,-50%) scale(.72)}24%{opacity:.52;transform:translate(-50%,-50%) scale(.94)}43%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}62%{opacity:.35;transform:translate(-50%,-50%) scale(.84)}78%{opacity:.76;transform:translate(-50%,-50%) scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.garland-light{animation:none;opacity:.15}}
 </style>
 <body>
 <div id="gate">
@@ -112,7 +116,14 @@ for(const [x,y,w,h] of [[0,74,16,11],[18,74,15,7],[3,85,15,6.6],[29,82,14,8]]){
 function light(x,y,w,h,style=''){
  let el=document.createElement('i');el.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'+style+';animation-delay:-'+Math.random()*4+'s';stage.append(el);return el
 }
-for(const [x,y] of [[8,3],[14,3],[22,3],[31,4],[37,4],[66,1],[73,3],[79,4],[86,3],[92,6],[4,21],[96,22]])light(x,y,.9,.55)
+// Pulsating warm light, aligned with the actual bulbs in the decor.
+const bulbs=[[189,224,1.10],[209,239,.82],[212,266,.95],[227,278,.82],[213,284,.80],[27,277,.85],[111,287,.80],[204,296,.78],[142,300,.82],[149,308,1],[187,308,.90],[109,311,.90],[90,312,.95],[203,315,.85],[94,326,.72],[75,341,.82],[82,343,.95],[64,354,.88],[45,359,1.20],[76,360,1.10],[15,391,.80],[32,401,.90],[891,215,.86],[916,226,1.10],[803,232,.92],[873,234,.92],[850,236,1.10],[773,247,.90],[802,252,1.10],[912,257,1.14],[929,260,1.08],[937,282,.83],[929,298,.97],[891,330,.92],[889,360,.72]];
+for(const [x,y,scale] of bulbs){
+ const bulb=document.createElement('span');
+ bulb.className='garland-light';bulb.setAttribute('aria-hidden','true');
+ bulb.style.cssText='left:'+(100*x/941)+'%;top:'+(100*y/1670)+'%;--glow-size:'+(3.5*scale)+'%;--twinkle-duration:'+(2.3+Math.random()*3.7).toFixed(2)+'s;--twinkle-delay:'+(-Math.random()*6).toFixed(2)+'s';
+ stage.append(bulb);
+}
 for(let j=0;j<20;j++){
  light(65+Math.random()*13,86,.28,.2,'animation:spark '+(1+Math.random()*2)+'s infinite')
  light(55+Math.random()*11,63+Math.random()*10,Math.random()*4,.09,'animation-duration:.8s;box-shadow:0 0 3px coral')
