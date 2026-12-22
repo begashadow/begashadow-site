@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regard Triptyque · Noël 2026 | BEGA Shadow Resistance</title>
+<style>
+*{box-sizing:border-box}body{margin:0;text-align:center;color:#ffebc5;background:radial-gradient(ellipse at 50% 70%,#79381988,transparent 65%),repeating-linear-gradient(90deg,#130e0c 0,#291a15 9vw,#0e0907 9.2vw,#39251a 9.5vw);min-height:100svh}
+header{font:11px/2 system-ui;letter-spacing:.23em;text-transform:uppercase;padding:18px 5px}a{color:#f5ce8e;text-underline-offset:5px}header a{text-decoration:none}h1{font:normal clamp(35px,5vw,68px)/1 Georgia;margin:0 0 24px}
+main{width:min(96vw,108vh,1180px);margin:auto}section{padding:clamp(7px,1.7vw,20px);background:linear-gradient(135deg,#673711,#f6d794 18%,#804315 39%,#e0ad54 73%,#532509);border:4px ridge #bd8846;box-shadow:0 12px 28px #000,inset 0 0 0 4px #402008;position:relative}
+iframe{width:100%;aspect-ratio:16/9;display:block;border:4px double #f4c578;background:#080503;box-shadow:0 0 0 5px #341909}
+svg{display:block;width:119%;margin:1% -9.5% 0}body{overflow-x:clip}
+.fire{transform-box:fill-box;transform-origin:bottom;animation:burn .57s infinite alternate ease-in-out}
+@keyframes burn{to{transform:scale(.91,.72) skewX(7deg);opacity:.83}}
+@media(prefers-reduced-motion:reduce){.fire{animation:none}}
+@media(max-width:650px){header{padding-top:5vh}main{width:97vw}svg{width:124%;margin:3% -12%}}
+@media(orientation:landscape) and (max-height:550px){header{padding:3px}h1{font-size:25px;margin-bottom:4px}main{width:min(96vw,120vh)}}
+.hearth{position:relative;width:119%;margin:1% -9.5% 0}
+.hearth svg{display:block;width:100%;margin:0}
+.present{position:absolute;background:transparent;border:0;cursor:pointer;min-height:40px;border-radius:8px;padding:0}
+.present:is(:hover,:focus-visible,[aria-expanded=true]){outline:2px solid #ffdc8c;box-shadow:0 0 22px #ffc55b99,inset 0 0 14px #ffe19966}
+#letter{position:fixed;z-index:5;left:50%;top:43%;transform:translate(-50%,-50%);width:min(92vw,580px);max-height:68svh;overflow:auto;background:linear-gradient(130deg,#fff3d4,#f2d5a5);color:#441d13;border:5px double #ae7841;box-shadow:0 14px 65px #140600cc;padding:32px clamp(18px,4vw,45px);font:italic clamp(18px,2.1vw,24px)/1.45 Georgia}
+#letter p{white-space:pre-line;margin:0;text-wrap:pretty}
+#close{position:absolute;right:4px;top:0;background:none;color:inherit;border:0;cursor:pointer;font:26px Georgia;width:36px;height:36px}
+@media(max-width:650px){.hearth{width:124%;margin:3% -12%}}
+.playCue{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:clamp(54px,9vw,78px);aspect-ratio:1;height:fit-content;min-height:clamp(54px,9vw,78px);border:2px solid #ffd78b;border-radius:50%;color:#ffeac2;background:#160e08ed;box-shadow:0 0 24px #e99f4455;pointer-events:none}
+.playCue:before{content:'';border-block:12px solid transparent;border-left:20px solid currentColor;margin-left:5px}
+section:focus-within .playCue,.playCue[hidden]{display:none}
+</style>
+<header><a href="/">▽ &nbsp; BEGA Shadow Resistance</a></header>
+<h1>Regard Triptyque</h1>
+<main><section><iframe title="Regard Triptyque — clip de BEGA" src="https://drive.google.com/file/d/126EbG30TIaZqlpasNMDoBj-CBDs__mBD/preview?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><span class="playCue" aria-hidden="true"></span></section>
+<script>
+const player=document.querySelector('section iframe'),cue=document.querySelector('.playCue')
+function checkFocus(){if(document.activeElement===player)cue.hidden=true}
+window.addEventListener('blur',()=>setTimeout(checkFocus,0))
+player.addEventListener('focus',checkFocus)
+document.addEventListener('focusin',checkFocus)
+</script>
+<div class="hearth"><svg viewBox="0 0 900 315" aria-hidden="true">
+<defs>
+<linearGradient id="stone"><stop stop-color="#422419"/><stop offset=".2" stop-color="#b07648"/><stop offset=".45" stop-color="#71432b"/><stop offset=".83" stop-color="#98603b"/><stop offset="1" stop-color="#2b140e"/></linearGradient>
+<radialGradient id="ember" cy="85%" r="70%"><stop stop-color="#ffb430"/><stop offset=".48" stop-color="#a42f06"/><stop offset="1" stop-color="#100806"/></radialGradient>
+<linearGradient id="hot" x2="0" y2="1"><stop stop-color="#f63"/><stop offset=".65" stop-color="#ffaf19"/><stop offset="1" stop-color="#fffac4"/></linearGradient>
+<g id="gift"><rect width="100" height="70" fill="currentColor"/><path d="M0 13H100" stroke="#2009" stroke-width="6"/><path d="M50 0V70M0 7H100M50 2Q5 -30 29 -32Q45 -33 50 2Q64 -40 79 -25Q89 -10 50 2" fill="none" stroke="#ecc278" stroke-width="9"/></g>
+<g id="sprig"><path d="M-40 0Q0 24 40 0" fill="none" stroke="#143e2c" stroke-width="21"/><circle r="8" cy="11" fill="#b52420"/><circle cx="18" cy="7" r="4" fill="#fff5a8" style="filter:drop-shadow(0 0 6px orange)"/></g>
+</defs>
+<path fill="url(#stone)" d="M150 31H750V269H150Z"/><path fill="url(#ember)" stroke="#35170e" stroke-width="12" d="M247 270V123C247 22 653 22 653 123V270Z"/>
+<path stroke="url(#stone)" stroke-width="32" d="M104 27H796M120 275H780"/>
+<use href="#sprig" x="135" y="12"/><use href="#sprig" x="205" y="12"/><use href="#sprig" x="275" y="12"/><use href="#sprig" x="345" y="12"/><use href="#sprig" x="415" y="12"/><use href="#sprig" x="485" y="12"/><use href="#sprig" x="555" y="12"/><use href="#sprig" x="625" y="12"/><use href="#sprig" x="695" y="12"/><use href="#sprig" x="765" y="12"/>
+<g transform="translate(298 244) scale(.8 0.45)"><path class="fire" style="animation-delay:-0s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(323 244) scale(.8 0.6285851411207393)"><path class="fire" style="animation-delay:-0.13s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(348 244) scale(.8 0.9149999999999999)"><path class="fire" style="animation-delay:-0.26s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(373 244) scale(.8 0.7681980515339464)"><path class="fire" style="animation-delay:-0.39s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(398 244) scale(.8 1.0475575286112626)"><path class="fire" style="animation-delay:-0.52s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(423 244) scale(.8 1.3483110184488334)"><path class="fire" style="animation-delay:-0.65s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(448 244) scale(.8 0.9)"><path class="fire" style="animation-delay:-0.78s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(473 244) scale(.8 1.1164888201394572)"><path class="fire" style="animation-delay:-0.91s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(498 244) scale(.8 1.255403625519528)"><path class="fire" style="animation-delay:-1.04s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(523 244) scale(.8 0.7681980515339464)"><path class="fire" style="animation-delay:-1.17s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(548 244) scale(.8 0.7949999999999999)"><path class="fire" style="animation-delay:-1.3s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(573 244) scale(.8 0.6907017119453446)"><path class="fire" style="animation-delay:-1.4300000000000002s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g><g transform="translate(598 244) scale(.8 0.45000000000000007)"><path class="fire" style="animation-delay:-1.56s" fill="url(#hot)" d="M0 0Q-48 -16 -22 -80Q-20 -51 -9 -50Q9 -82 -7 -132C45 -87 9 -67 29 -46Q48 -13 0 0"/></g>
+<path stroke="#421806" stroke-width="22" stroke-linecap="round" d="M320 221L540 254M582 222L364 255"/>
+<use href="#gift" x="115" y="214" color="#8f1620"/><use href="#gift" transform="translate(195 248) scale(.8)" color="#17533e"/><use href="#gift" transform="translate(673 198) scale(1 1.3)" color="#134332"/><use href="#gift" transform="translate(600 243) scale(.9)" color="#a22320"/>
+</svg></div></main>
+<aside id="letter" hidden aria-live="polite" aria-label="Lettre"><button id="close" aria-label="Fermer la lettre">×</button><p></p></aside>
+<script>
+const note=document.querySelector('#letter'),hearth=document.querySelector('.hearth')
+const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
+if(words){
+note.querySelector('p').textContent=words
+let pinned=null
+function hide(){if(pinned)pinned.setAttribute('aria-expanded','false');pinned=null;note.hidden=true}
+for(const [x,y,w,h] of [[109,179,108,109],[188,220,94,90],[670,155,108,138],[591,211,105,98]]){
+const b=document.createElement('button')
+b.className='present'
+b.setAttribute('aria-label','Ouvrir la lettre')
+b.setAttribute('aria-controls','letter')
+b.setAttribute('aria-expanded','false')
+b.style.cssText='left:'+x/9+'%;top:'+y/3.15+'%;width:'+w/9+'%;height:'+h/3.15+'%'
+b.onpointerenter=e=>{if(e.pointerType==='mouse')note.hidden=false}
+b.onpointerleave=()=>{if(!pinned)note.hidden=true}
+b.onclick=()=>{if(pinned===b)return hide();hide();pinned=b;b.setAttribute('aria-expanded','true');note.hidden=false}
+hearth.append(b)
+}
+document.querySelector('#close').onclick=hide
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
+document.addEventListener('click',e=>{if(!e.target.closest('#letter,.present'))hide()})
+}
+</script>
+</html>
