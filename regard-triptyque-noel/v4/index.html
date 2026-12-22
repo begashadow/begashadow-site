@@ -60,6 +60,9 @@ html:has(#letter[open]){overflow:hidden}
 .garland-light::after{content:'';position:absolute;inset:34%;border-radius:50%;background:#fff6d0;box-shadow:0 0 5px #fff4b8,0 0 13px #ffb84f}
 @keyframes garlandTwinkle{0%,100%{opacity:.16;transform:translate(-50%,-50%) scale(.72)}24%{opacity:.52;transform:translate(-50%,-50%) scale(.94)}43%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}62%{opacity:.35;transform:translate(-50%,-50%) scale(.84)}78%{opacity:.76;transform:translate(-50%,-50%) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.garland-light{animation:none;opacity:.15}}
+.sky-star{position:absolute;z-index:1;pointer-events:none;width:var(--star-size,1.45%);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(210,235,255,.89) 7%,rgba(113,181,255,.45) 21%,rgba(105,153,255,.13) 43%,transparent 70%);animation:starTwinkle var(--star-duration,4s) var(--star-delay,0s) ease-in-out infinite;will-change:opacity,transform}
+@keyframes starTwinkle{0%,100%{opacity:.08;transform:translate(-50%,-50%) scale(.70)}22%{opacity:.38;transform:translate(-50%,-50%) scale(.95)}43%{opacity:.94;transform:translate(-50%,-50%) scale(1.28)}63%{opacity:.23;transform:translate(-50%,-50%) scale(.88)}80%{opacity:.56;transform:translate(-50%,-50%) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.sky-star{animation:none;opacity:0}}
 </style>
 <body>
 <div id="gate">
@@ -86,7 +89,7 @@ html:has(#letter[open]){overflow:hidden}
 </div>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 
-<script defer src="nature.js?v=3"></script>
+<script defer src="nature.js?v=4"></script>
 <script>
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie'),sound=$('#audio')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
@@ -129,6 +132,13 @@ for(let j=0;j<20;j++){
  light(55+Math.random()*11,63+Math.random()*10,Math.random()*4,.09,'animation-duration:.8s;box-shadow:0 0 3px coral')
 }
 for(let j=0;j<5;j++)light(62+j*3,76+Math.random()*2,9,10,'animation-duration:'+(Math.random()*.4+.24)+'s').className='fire'
+// The stars follow the real star positions of the scene.
+for(const [x,y,s] of [[610,162,1.4],[546,247,1.12],[540,201,0.95],[592,202,1.1],[395,130,0.9],[561,147,0.8],[568,204,0.85],[704,131,0.62],[520,162,0.7],[664,135,0.64],[703,191,0.76],[558,220,0.74],[422,268,0.63],[607,180,0.77],[616,134,0.68],[373,138,0.62],[687,204,0.68],[581,163,0.75],[647,204,0.6],[708,164,0.68],[417,132,0.6],[630,249,0.76],[671,232,0.6],[507,136,0.65],[509,191,0.6],[517,213,0.6],[580,218,0.73],[647,154,0.6],[585,269,0.65],[433,181,0.62]]){
+ const star=document.createElement('span');
+ star.className='sky-star';star.setAttribute('aria-hidden','true');
+ star.style.cssText='left:'+(100*x/941)+'%;top:'+(100*y/1670)+'%;--star-size:'+(1.65*s)+'%;--star-duration:'+(2.6+Math.random()*5.5).toFixed(2)+'s;--star-delay:'+(-Math.random()*8).toFixed(2)+'s';
+ stage.append(star);
+}
 let ac
 function ambience(on){
  try{

@@ -84,10 +84,10 @@
   // Original cloud texture moves slowly, softly blended into the mountains.
   function clouds(t) {
     prep();
-    const dx=17*Math.sin(t*.065)+5*Math.sin(t*.11);
-    const dy=1.8*Math.sin(t*.14);
+    const dx=26*Math.sin(t*.105)+7*Math.sin(t*.177);
+    const dy=3*Math.sin(t*.19);
     sample(475,268,425,119,dx,dy);
-    composite('cloud',.93);
+    composite('cloud',.96);
   }
   // Flowing water: moving texture, small ripple displacements and highlights
   // clipped to the river. The banks, frame and rocks remain still.
