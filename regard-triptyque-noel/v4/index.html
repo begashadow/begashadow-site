@@ -53,6 +53,10 @@ html:has(#letter[open]){overflow:hidden}
 #petiteToile{position:absolute;left:77%;top:66.6%;width:24%;height:14.2%;transform-origin:center;transform:matrix(1,-.09,.135,1,0,0);transform:perspective(85cqw) matrix(1,-.09,.135,1,0,0) rotateY(-16deg);box-shadow:1px 3px 4px #160800bd;pointer-events:none}
 #peinture{width:100%;height:100%;filter:brightness(.91)}
 #petiteToile:after{content:'';position:absolute;inset:0;background:linear-gradient(48deg,#ff982e55,transparent 58%,#160d131a);box-shadow:inset 1px 1px 1px #fff5da99,inset -2px -2px 2px #32171085}
+#film{padding:0;border:0;border-radius:0;overflow:hidden;background:#100803}
+#film img{width:100%;height:100%;object-fit:cover}
+#film:after{content:'';position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);width:10%;aspect-ratio:1;border:2px solid #ffdc8d;border-radius:50%;background:#160b03e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Cpath fill='%23ffdc8d' d='M18 12L39 25L18 38Z'/%3E%3C/svg%3E") center/contain;box-shadow:0 2px 12px #000}
+#film:is(:hover,:focus-visible):after{width:11%;border-color:white}
 </style>
 <body>
 <div id="gate">
@@ -73,7 +77,7 @@ html:has(#letter[open]){overflow:hidden}
 <div class="paysage"><main><h1 tabindex="-1">Regard Triptyque</h1>
 <img id="decor" width="941" height="1672" alt="Tableau sur un chevalet au bord de la rivière, cadeaux sous les arbres et feu de camp">
 <div id="petiteToile"><img id="peinture" alt="Tableau gris bleu aux lignes noires, blanches et dorées, avec un carré argenté"></div>
-<button class="hot" id="film" aria-label="Lire Regard Triptyque"></button>
+<button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
 <div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div></main></div>
 <nav><button id="audio">Ambiance sonore</button><button id="read">Lire la lettre</button></nav>
 </div>
