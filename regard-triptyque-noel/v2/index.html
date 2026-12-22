@@ -42,7 +42,7 @@ i{position:absolute;pointer-events:none;border-radius:50%;background:#ffdf92;box
 #letter{position:fixed;inset:0;margin:auto;max-height:85svh;overflow:auto;overscroll-behavior:contain}
 #letter button{background:#ffefd0;color:#441c09;border-color:#985531;position:sticky;bottom:0}
 html:has(#letter[open]){overflow:hidden}
-@media (max-width:820px),(pointer:coarse){
+@media (max-width:820px),(pointer:coarse),(orientation:landscape) and (max-height:550px){
  main{width:100%;max-width:941px}
  #movie{left:8.6%;width:82.8%;height:auto;aspect-ratio:16/9;top:16.75%;scroll-margin-top:8px}
  .controls{left:-10%;width:120%;gap:5px}
@@ -149,7 +149,13 @@ function stopClip(){
 }
 $('#movie button').onclick=stopClip
 $('#movie a').addEventListener('click',stopClip)
-window.addEventListener('orientationchange',()=>{if(!movie.hidden)setTimeout(()=>movie.scrollIntoView({block:'center'}),350)})
+let lastWidth=innerWidth,resizeTimer
+window.addEventListener('resize',()=>{
+ if(innerWidth===lastWidth)return
+ lastWidth=innerWidth
+ clearTimeout(resizeTimer)
+ resizeTimer=setTimeout(()=>{if(!movie.hidden)movie.scrollIntoView({block:'center'})},200)
+})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!letter.open&&!movie.hidden)stopClip()})
 const form=document.querySelector('#riddle'),answer=document.querySelector('#answer')
 setTimeout(()=>{
