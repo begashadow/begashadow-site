@@ -43,8 +43,8 @@
     width:1672,height:941,
     region:{
       cloud:[
-        [[100,295],[185,297],[306,304],[308,326],[191,323],[108,314]],
-        [[1330,336],[1435,343],[1510,327],[1543,332],[1533,350],[1425,366],[1328,359]]
+        [[78,283],[185,290],[325,300],[325,340],[191,324],[78,316]],
+        [[1313,325],[1410,333],[1490,318],[1552,316],[1540,358],[1425,374],[1313,364]]
       ],
       water:[
         [[410,680],[567,670],[694,677],[790,681],[892,691],[1001,694],[1119,710],[1167,700],[1215,722],[1302,737],[1347,755],[1328,784],[1286,799],[1215,820],[1162,842],[1126,856],[1053,850],[1011,826],[986,827],[931,817],[875,823],[824,836],[755,828],[712,844],[662,817],[598,813],[535,818],[500,791],[479,766],[448,746],[430,724]],
@@ -160,13 +160,28 @@
     const dx=26*Math.sin(t*.105)+7*Math.sin(t*.177);
     const dy=3*Math.sin(t*.19);
     if(profile===desktop){
-      // Même vent dans les deux vallées, avec fondu à chaque boucle.
-      const phase=(t/14)%1;
-      sample(0,160,VW,310,36*(phase-.5),0);
-      lc.globalAlpha=Math.cos(Math.PI*phase)**2;
-      sample(0,160,VW,310,36*((phase+.5)%1-.5),0);
-      lc.globalAlpha=1;
-      composite('cloud',.92);return;
+      // Bancs de brume continus, entraînés par le même vent.
+      for(const [left,right,base,slope] of [[74,334,299,.078],[1306,1558,352,-.071]]){
+        lc.save();
+        lc.beginPath();lc.rect(left,260,right-left,130);lc.clip();
+        lc.fillStyle='rgba(6,23,46,.42)';lc.fillRect(left,260,right-left,130);
+        for(let i=0;i<10;i++){
+          const x=left-90+((t*15+i*44)%440);
+          const y=base+(x-left)*slope+4*Math.sin(i*3.4+t*.6);
+          const a=.42+.17*Math.sin(i*2.35);
+          for(let j=0;j<7;j++){
+            const px=x+(j-3)*9,py=y+5*Math.sin(i*8+j*4)-3;
+            lc.save();lc.translate(px,py);
+            lc.scale(19+6*Math.cos(i+j),12+6*Math.sin(i*3+j*5));
+            const mist=lc.createRadialGradient(0,0,0,0,0,1);
+            mist.addColorStop(0,'rgba(189,211,247,'+a+')');
+            mist.addColorStop(1,'rgba(161,192,241,0)');
+            lc.fillStyle=mist;lc.fillRect(-1,-1,2,2);lc.restore();
+          }
+        }
+        lc.restore();
+      }
+      composite('cloud',.91);return;
     }
     for (const [x,y,w,h] of profile.cloudCrops) sample(x,y,w,h,dx,dy);
     composite('cloud',.96);
