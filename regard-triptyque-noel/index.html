@@ -108,6 +108,13 @@ main{margin-top:0}
 @keyframes apparition{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes sortie{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){#gate.accueil>div,#gate.accueil .seal,#gate.accueil .brand,#gate #cover h2,#gate #cover p{animation:none}}
+#brushes{z-index:5;left:86%;top:74%;width:13%;height:11.5%;padding:0}
+@media(min-width:820px) and (orientation:landscape){#brushes{left:91%;top:71%;width:6.4%;height:19%}}
+#art{position:fixed;inset:0;margin:auto;padding:0;width:fit-content;max-width:98vw;max-height:98dvh;overflow:hidden;background:#080503;border:1px solid #ad803e}
+#art::backdrop{background:#010309ef}
+#art img{display:block;width:auto;height:auto;max-width:96vw;max-height:94vh;max-height:94dvh;object-fit:contain}
+#art button{position:absolute;top:6px;right:6px;padding:0;width:44px;height:44px;background:#100b05e6;color:#ffdea2;font:30px/1 sans-serif}
+html:has(#art[open]){overflow:hidden}
 </style>
 <body>
 <div id="gate" class="accueil">
@@ -133,11 +140,12 @@ main{margin-top:0}
 <canvas id="nature" aria-hidden="true"></canvas>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
 <div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
-<div id="fire-zone"><button id="fire-toggle" aria-pressed="false" aria-label="Activer le bruit du feu" title="Activer le bruit du feu"></button><span id="fire-status" role="status" aria-live="polite"></span></div>
+<button id="brushes" class="hot" aria-haspopup="dialog" aria-label="Ouvrir l’affiche Regard Triptyque" title="Découvrir l’affiche"></button><div id="fire-zone"><button id="fire-toggle" aria-pressed="false" aria-label="Activer le bruit du feu" title="Activer le bruit du feu"></button><span id="fire-status" role="status" aria-live="polite"></span></div>
 <button class="hot gift-letter portrait-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 <button class="hot gift-letter desktop-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 </main></div>
 </div>
+<dialog id="art" aria-label="Affiche Regard Triptyque"><button aria-label="Fermer l’affiche">×</button><img loading="lazy" src="medias/Regard_Triptyque_cove.png" alt="Regard Triptyque de Béga, un couple danse devant le Piton de la Fournaise, entre le dragon et le tigre."></dialog>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 
 <script defer src="medias/nature.js?v=19"></script>
@@ -145,6 +153,9 @@ main{margin-top:0}
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
 letter.querySelector('p').textContent=words
+const art=$('#art')
+$('#brushes').onclick=()=>art.showModal()
+art.onclick=e=>{if(e.target===art||e.target.closest('button'))art.close()}
 letter.querySelector('button').onclick=()=>letter.close()
 function openLetter(){
  if(!letter.open){letter.showModal();letter.scrollTop=0}
@@ -254,7 +265,7 @@ window.addEventListener('resize',()=>{
  clearTimeout(resizeTimer)
  resizeTimer=setTimeout(()=>{if(!movie.hidden&&!wide.matches)movie.scrollIntoView({block:'center'})},200)
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!letter.open&&!movie.hidden)stopClip()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!art.open&&!letter.open&&!movie.hidden)stopClip()})
 const form=document.querySelector('#riddle'),answer=document.querySelector('#answer')
 function leverRideau(){
  const gate=document.querySelector('#gate'),cloth=document.querySelector('#velours')
