@@ -93,6 +93,26 @@
     }
     return c;
   }
+  // Réutiliser les feuilles et la roche voisines sous les braises imprimées.
+  function clearSparks(g){
+    const stamp=document.createElement('canvas');
+    stamp.width=stamp.height=128;
+    const c=stamp.getContext('2d'),fade=c.createRadialGradient(64,64,39,64,64,64);
+    fade.addColorStop(0,'black');fade.addColorStop(1,'transparent');
+    for(const [x,y,w,h,u,v] of [
+      [1365,613,25,20,1311,618],[1383,644,34,26,1333,641],
+      [1353,654,22,17,1324,653],[1344,683,30,22,1312,678],
+      [1364,686,13,22,1350,687],[1409,677,13,21,1441,656],
+      [1436,685,22,23,1472,666],[1429,705,13,14,1460,685],
+      [1476,719,32,28,1493,687],[1466,749,18,27,1500,745],
+      [1456,765,9,13,1498,752],[1347,766,10,9,1325,761]
+    ]){
+      c.globalCompositeOperation='source-over';
+      c.drawImage(texture,u-w,v-h,2*w,2*h,0,0,128,128);
+      c.globalCompositeOperation='destination-in';c.fillStyle=fade;c.fillRect(0,0,128,128);
+      g.drawImage(stamp,x-w,y-h,2*w,2*h);
+    }
+  }
   let texture=img;
   function resize() {
     if (!img.complete || !img.naturalWidth || !canvas.clientWidth) return false;
@@ -105,7 +125,7 @@
     if(profile===desktop){
       texture=document.createElement('canvas');
       texture.width=VW;texture.height=VH;
-      texture.getContext('2d').drawImage(img,0,0,VW,VH);
+      texture.getContext('2d').drawImage(img,0,0,VW,VH);clearSparks(texture.getContext("2d"));
     }
     width=w;height=h;sx=w/VW;sy=h/VH;
     canvas.width=layer.width=w;
@@ -227,7 +247,17 @@
   function fire(t) {
     prep();
     const [x0,y0,w,y1,gx,gy,radius]=profile.fire;
-    for(let y=y0;y<y1;y+=5) {
+    if(profile===desktop){
+      ctx.drawImage(texture,1310,587,205,197,1310,587,205,197);
+      lc.setTransform(1,0,0,1,0,0);
+      for(let row=Math.floor(y0*sy);row<y1*sy;row++){
+        const y=row/sy,k=Math.min(1,Math.max(0,(805-y)/120));
+        const dx=k*(6*Math.sin(.074*y+6*t)+3*Math.sin(.13*y+8*t));
+        const dy=k*(6*Math.sin(5*t+.038*y)+3*Math.cos(.067*y+7*t));
+        lc.drawImage(texture,x0,y+dy,w,1/sy,(x0+dx)*sx,row,w*sx,1);
+      }
+      lc.setTransform(sx,0,0,sy,0,0);
+    }else for(let y=y0;y<y1;y+=5) {
       const top=Math.max(0,(y1-y)/(y1-y0));
       const dx=(1.8+top*8.4)*Math.sin(y*.086+t*7.2)+top*4*Math.sin(y*.043-t*5.1);
       const dy=2.5*Math.sin(y*.073+t*8.5);
@@ -238,7 +268,7 @@
     glow.addColorStop(0,'rgba(255,211,91,'+(0.03+0.035*(1+Math.sin(t*9.2)))+')');
     glow.addColorStop(1,'rgba(255,118,20,0)');
     lc.fillStyle=glow;lc.fillRect(gx-radius,gy-radius,radius*2,radius*2);
-    composite('fire',.95);
+    composite('fire',profile===desktop?1:.95);
   }
   function tick(ts) {
     frame=0;
