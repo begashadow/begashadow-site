@@ -52,7 +52,7 @@
       ],
       fire:[[[1315,854],[1322,813],[1344,782],[1350,752],[1359,721],[1374,690],[1384,659],[1397,683],[1408,709],[1419,718],[1413,752],[1435,769],[1451,791],[1481,806],[1506,834],[1513,866],[1477,879],[1427,886],[1386,868],[1351,870]]]
     },
-    easel:[[[619,655],[676,655],[590,875],[540,875]],[[991,655],[1044,655],[1130,875],[1076,875]],[[814,655],[859,655],[859,875],[814,875]],[[610,642],[1056,642],[1056,675],[610,675]]],
+    easel:[[[626,668],[673,668],[588,870],[540,870]],[[991,668],[1042,668],[1129,870],[1081,870]],[[817,666],[856,666],[856,871],[817,871]],[[610,642],[1056,642],[1056,675],[610,675]]],
     rocks:[[790,700,45,16,0],[881,706,41,14,0],[1216,705,67,23,0],[692,751,62,22,0],[460,789,59,40,.4],[771,842,48,20,-.1],[985,858,60,24,.03],[1178,850,43,22,-.2],[1008,904,58,29,.05],[883,919,79,32,0],[1156,925,64,23,0],[1115,820,45,15,0],[612,820,41,13,0],[1069,706,39,16,0]],
     cloudCrops:[[67,285,211,90],[1362,285,294,101]],
     waterBands:[[668,859,12,2],[857,941,16,2]],
@@ -84,7 +84,7 @@
       g.filter='blur('+Math.max(1,3*sx)+'px)';
       // Keep the legs of the restored wooden easel entirely static.
       g.save();
-      if(profile===desktop){g.filter='none';g.lineJoin='round';g.lineWidth=28;}
+      if(profile===desktop){g.filter='none';g.lineJoin='round';g.lineWidth=9;}
       for(const points of profile.easel){path(g,points);g.fill();if(profile===desktop)g.stroke();}
       g.restore();
       for (const [x,y,rx,ry,angle] of profile.rocks) {
@@ -140,8 +140,20 @@
     const dx=26*Math.sin(t*.105)+7*Math.sin(t*.177);
     const dy=3*Math.sin(t*.19);
     if(profile===desktop){
-      sample(0,160,VW,310,dx*.14,dy*.28);
-      composite('cloud',.52);return;
+      sample(0,160,VW,310,dx*.72,dy*.62);
+      // Brume en déplacement continu, limitée aux deux vallées.
+      for(const [x0,x1,y0,tilt] of [[85,319,305,11],[1320,1555,352,-14]]){
+        for(let i=0;i<17;i++){
+          const u=(i*.618+t*(.029+.006*(i%3)))%1;
+          const x=x0+(x1-x0)*u,y=y0+tilt*u+5*Math.sin(i*4.2+t*.46);
+          lc.save();lc.translate(x,y);lc.scale(2.8,1);
+          const r=9+5*Math.cos(i*2.7),g=lc.createRadialGradient(0,0,0,0,0,r);
+          g.addColorStop(0,'rgba(215,232,255,'+(.34*Math.sin(Math.PI*u))+')');
+          g.addColorStop(1,'rgba(171,201,246,0)');
+          lc.fillStyle=g;lc.fillRect(-r,-r,r*2,r*2);lc.restore();
+        }
+      }
+      composite('cloud',.88);return;
     }
     for (const [x,y,w,h] of profile.cloudCrops) sample(x,y,w,h,dx,dy);
     composite('cloud',.96);
@@ -194,6 +206,21 @@
       grad.addColorStop(1,'rgba(255,255,255,0)');
       lc.strokeStyle=grad;lc.lineWidth=.65+progress*.85;
       lc.beginPath();lc.moveTo(x-len,y);lc.quadraticCurveTo(x,y+Math.sin(t*5+i)*1.8,x+len,y+.45);lc.stroke();
+    }
+    if(profile===desktop){
+      // Filets de lumière portés par le courant entre les montants.
+      for(const [cx,cy,span,depth,amber] of [[624,793,80,54,0],[785,792,71,57,0],[898,796,84,66,1],[1038,796,73,55,1],[1158,766,94,58,0],[972,882,110,58,1]]){
+        for(let i=0;i<29;i++){
+          const a=seeds[i],p=(a.phase+t*(.19+.13*a.bright))%1;
+          const x=cx+span*(a.spread-.5)+Math.sin(t*2+i)*3+(p-.5)*12;
+          const y=cy+depth*p,len=(4+a.len*.38)*(.6+p);
+          lc.strokeStyle=amber?'#ffd18a':'#b8dfff';
+          lc.globalAlpha=(.16+.48*a.bright)*Math.sin(Math.PI*p);
+          lc.lineWidth=.85+1.1*p;lc.beginPath();lc.moveTo(x-len,y);
+          lc.quadraticCurveTo(x,y+1.9*Math.sin(i+3*t),x+len,y+.7);lc.stroke();
+        }
+      }
+      lc.globalAlpha=1;
     }
     composite('water',.95);
   }
