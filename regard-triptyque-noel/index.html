@@ -87,13 +87,19 @@ main{margin-top:0}
  .portrait-only{display:none!important}.desktop-only{display:block!important}
  #fire-zone{left:78.5%;top:69%;width:12.5%;height:23.5%}
 }
+#gate.accueil{background:#0b1720;box-shadow:none}
+#gate.accueil .seal{font:26px/1 Georgia;color:#ffcb60;text-shadow:none;margin:0 auto 18px}
+#gate.accueil .brand{font:14px/1.35 "Segoe UI",sans-serif;letter-spacing:normal;color:#ffd77f}
+#gate #cover h2{font:600 clamp(19px,6vw,24px)/1.25 "Segoe UI",sans-serif;margin:19px auto;color:#ffe1ad;text-wrap:balance}
+#gate #cover p{font:italic 18px/1.35 "Segoe UI",sans-serif;color:#ffe1ad;margin:0}
+#cover:after{display:none}
 </style>
 <body>
-<div id="gate">
+<div id="gate" class="accueil">
 <div>
 <div class="seal" aria-hidden="true">▽</div>
 <div class="brand">BEGA SHADOW RESISTANCE</div>
-<div id="cover"><h2>Un cadeau de Noël</h2><p>Au bord de la rivière…</p></div>
+<div id="cover"><h2>Il existe mille façons d’offrir.</h2><p>Voici la mienne...</p></div>
 <form id="riddle" hidden>
 <label for="answer"><strong>Te souviens-tu de ces quatre minutes, après un cours de salsa&nbsp;?</strong></label>
 <p>Je t’avais confié ce qui, sans que tu le saches, m’aidait à tenir…</p>
@@ -234,6 +240,7 @@ window.addEventListener('resize',()=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!letter.open&&!movie.hidden)stopClip()})
 const form=document.querySelector('#riddle'),answer=document.querySelector('#answer')
 setTimeout(()=>{
+ document.querySelector('#gate').classList.remove('accueil')
  document.querySelector('#cover').hidden=true
  form.hidden=false
  answer.focus({preventScroll:true})
