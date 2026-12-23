@@ -52,7 +52,7 @@
       ],
       fire:[[[1315,854],[1322,813],[1344,782],[1350,752],[1359,721],[1374,690],[1384,659],[1397,683],[1410,690],[1424,714],[1451,710],[1460,743],[1465,784],[1481,806],[1506,834],[1513,866],[1477,879],[1427,886],[1386,868],[1351,870]]]
     },
-    easel:[[[626,668],[673,668],[588,870],[540,870]],[[991,668],[1042,668],[1129,870],[1081,870]],[[817,666],[856,666],[856,871],[817,871]],[[610,642],[1056,642],[1056,675],[610,675]]],
+    easel:[[[626,668],[673,668],[588,870],[540,870]],[[991,668],[1042,668],[1129,870],[1081,870]],[[819,666],[856,666],[856,871],[819,871]],[[610,642],[1056,642],[1056,675],[610,675]]],
     rocks:[[790,700,45,16,0],[881,706,41,14,0],[1216,705,67,23,0],[692,751,62,22,0],[460,789,59,40,.4],[771,842,48,20,-.1],[985,858,60,24,.03],[1178,850,43,22,-.2],[1008,904,58,29,.05],[883,919,79,32,0],[1156,925,64,23,0],[1115,820,45,15,0],[612,820,41,13,0],[1069,706,39,16,0]],
     cloudCrops:[[67,285,211,90],[1362,285,294,101]],
     waterBands:[[668,859,12,2],[857,941,16,2]],
@@ -84,8 +84,8 @@
       g.filter='blur('+Math.max(1,3*sx)+'px)';
       // Keep the legs of the restored wooden easel entirely static.
       g.save();
-      if(profile===desktop){g.filter='none';g.lineJoin='round';g.lineWidth=9;}
-      for(const points of profile.easel){path(g,points);g.fill();if(profile===desktop)g.stroke();}
+      if(profile===desktop){g.filter='none';g.lineJoin='round';g.lineWidth=4;}
+      for(const points of profile.easel){path(g,points);g.fill();if(profile===desktop && points!==desktop.easel[2])g.stroke();}
       g.restore();
       for (const [x,y,rx,ry,angle] of profile.rocks) {
         g.beginPath();g.ellipse(x,y,rx,ry,angle,0,Math.PI*2);g.fill();
@@ -201,6 +201,11 @@
         const dy=(1.2+near*2.7)*Math.sin(y*.094-t*4.8);
         const from=Math.max(0,Math.min(VH-5,y-dy));
         lc.drawImage(texture,0,from*img.naturalHeight/VH,img.naturalWidth,Math.min(5,VH-from)*img.naturalHeight/VH,dx,y,VW,5.1);
+        if(profile===desktop && y<859){
+          // Le courant longe le montant sans échantillonner le bois.
+          lc.drawImage(texture,789-dx,from,30+dx,5,789,y,30,5.1);
+          lc.drawImage(texture,856,from,30-dx,5,856,y,30,5.1);
+        }
       }
     }
     // Specular ripples expand and travel from upstream to the foreground.
