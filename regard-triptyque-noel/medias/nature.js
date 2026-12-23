@@ -43,8 +43,8 @@
     width:1672,height:941,
     region:{
       cloud:[
-        [[87,305],[117,313],[143,316],[169,304],[204,308],[235,321],[272,328],[319,335],[318,369],[276,355],[247,359],[211,350],[178,337],[145,332],[112,328]],
-        [[1322,331],[1366,329],[1393,323],[1418,333],[1440,323],[1462,324],[1483,310],[1502,313],[1521,300],[1540,307],[1564,303],[1594,296],[1608,307],[1599,326],[1567,340],[1540,346],[1507,350],[1474,354],[1441,351],[1402,366],[1367,375],[1322,375]]
+        [[87,305],[117,313],[143,316],[169,304],[204,308],[235,321],[272,328],[276,355],[247,359],[211,350],[178,337],[145,332],[112,328]],
+        [[1366,329],[1393,323],[1418,333],[1440,323],[1462,324],[1483,310],[1502,313],[1521,300],[1540,307],[1564,303],[1594,296],[1608,307],[1599,326],[1567,340],[1540,346],[1507,350],[1474,354],[1441,351],[1402,366],[1367,375]]
       ],
       water:[
         [[410,672],[567,670],[694,677],[790,681],[892,691],[1001,694],[1119,710],[1167,700],[1215,722],[1302,737],[1347,755],[1328,784],[1286,799],[1215,820],[1162,842],[1126,856],[1053,850],[1011,826],[986,827],[931,817],[875,823],[824,836],[755,828],[712,844],[662,817],[598,813],[535,818],[500,791],[479,766],[448,746],[430,724]],
@@ -83,9 +83,7 @@
       g.globalCompositeOperation='destination-out';
       g.filter='blur('+Math.max(1,3*sx)+'px)';
       // Keep the legs of the restored wooden easel entirely static.
-      g.filter='none';g.lineJoin='round';g.lineWidth=profile===desktop?32:22;
-      for(const points of profile.easel){path(g,points);g.fill();g.stroke();}
-      g.filter='blur('+Math.max(1,3*sx)+'px)';
+      for(const points of profile.easel){path(g,points);g.fill();}
       for (const [x,y,rx,ry,angle] of profile.rocks) {
         g.beginPath();g.ellipse(x,y,rx,ry,angle,0,Math.PI*2);g.fill();
       }
@@ -94,12 +92,9 @@
   }
   // Static panorama shared by the easel backdrop and the moving mist.
   let panorama;
-  const artwork=new Image();
-  artwork.onload=()=>{panorama=null;paintBanks()};
   const mountains=new Image();
   mountains.onload=()=>{panorama=null;paintBanks()};
   function loadPeaks(){
-    if(img.naturalWidth===1672&&!artwork.src)artwork.src='medias/toile-grise.png';
     if(img.naturalWidth===1672&&!mountains.src)mountains.src='medias/sommets.png';
   }
   function paintBanks(){
@@ -109,9 +104,9 @@
     const g=c.getContext('2d');g.drawImage(img,0,0);
     const pixels=g.getImageData(0,0,1672,941),dst=pixels.data,src=dst.slice();
     const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-    for(let y=24;y<680;y++){
-      const weight=smooth((y-24)/49)*smooth((676-y)/36);
-      for(const [a,b,d] of [[121+79*smooth((y-450)/130),338,-65],[1300,1551,67]]){
+    for(let y=153;y<445;y++){
+      const weight=smooth((y-153)/65)*smooth((445-y)/65);
+      for(const [a,b,d] of [[121,338,-65],[1300,1551,67]]){
         for(let x=Math.ceil(a);x<=b;x++){
           const u=d<0?(x-a)/(b-a):(b-x)/(b-a);
           const sample=x+d*smooth(u)*weight;
@@ -131,21 +126,7 @@
       b.fill();
       g.drawImage(patch,0,0);
     }
-    if(artwork.complete&&artwork.naturalWidth){
-      g.save();
-      path(g,[[76,481],[331,472],[334,709],[306,709],[280,714],[251,714],[239,719],[193,720],[171,724],[116,711],[81,696],[64,693]]);
-      g.clip();
-      g.transform(1,-.035,-.05,1,76,481);
-      g.filter='brightness(.88)';
-      g.drawImage(artwork,-1,-1,272,265);
-      g.filter='none';
-      const light=g.createLinearGradient(0,0,240,240);
-      light.addColorStop(0,'#ffd68038');light.addColorStop(.55,'#1c243211');light.addColorStop(1,'#060c2066');
-      g.fillStyle=light;g.fillRect(-1,-1,273,268);
-      g.strokeStyle='#e2bc84';g.lineWidth=3;g.strokeRect(0,0,267,265);
-      g.restore();
-    }
-    host.replaceChildren(c);host.classList.add('ready');panorama=c;
+    c.style.position="absolute";c.style.zIndex="1";c.style.inset="0";c.style.maskImage="linear-gradient(transparent 17%,black 24%,black 40%,transparent 46%)";host.replaceChildren(c);panorama=c;
   }
   function resize() {
     if (!img.complete || !img.naturalWidth || !canvas.clientWidth) return false;
