@@ -89,7 +89,7 @@ main{margin-top:0}
 }
 #gate{position:relative;isolation:isolate;overflow:hidden}
 #velours{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-#gate.accueil{background:#07162e;box-shadow:none}
+#gate.accueil{background:#260308;box-shadow:none}
 #gate.accueil>div{position:relative;z-index:3;pointer-events:none;text-shadow:0 2px 8px #000,0 0 28px #000}
 #gate.accueil .seal{font:36px/1 Georgia;color:#ffd483;margin:0 auto 18px;animation:apparition 1.1s both}
 #gate.accueil .brand{font:12px/1.5 system-ui;letter-spacing:.18em;color:#ffdd93;animation:apparition 1.1s .45s both}
@@ -260,7 +260,7 @@ function leverRideau(){
    const fold=.5+.5*sin(phase+.32*sin(phase))
    const light=(.3+.74*sin(Math.PI*(.09+.88*t)))*(.36+.64*u)*(.9+.1*sin(phase*2+1))
    const v=light*(.07+.8*fold**1.6+.2*fold**10)*(1+.12*Math.random())
-   map.data[i]=2+31*v;map.data[i+1]=6+73*v;map.data[i+2]=15+121*v;map.data[i+3]=255
+   map.data[i]=24+192*v;map.data[i+1]=1+16*v;map.data[i+2]=6+28*v;map.data[i+3]=255
   }
  }
  pen.putImageData(map,0,0)
@@ -292,7 +292,7 @@ function leverRideau(){
   }
   if(!p){
    const shade=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(180,w*.42))
-   shade.addColorStop(0,'#010815ef');shade.addColorStop(.55,'#00081799');shade.addColorStop(1,'#00081700')
+   shade.addColorStop(0,'#200005da');shade.addColorStop(.55,'#26000599');shade.addColorStop(1,'#26000500')
    ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)
   }
   ctx.fillStyle='#ffdc8c'
