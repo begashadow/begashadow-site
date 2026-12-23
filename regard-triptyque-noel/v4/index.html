@@ -95,8 +95,9 @@ main{margin-top:0}
 <div class="brand">BEGA SHADOW RESISTANCE</div>
 <div id="cover"><h2>Un cadeau de Noël</h2><p>Au bord de la rivière…</p></div>
 <form id="riddle" hidden>
-<label for="answer">Tu sais ce que j’aime chez toi ?</label>
-<p>Je te l’ai dit une fois…<br>Ça commence par un « S »…</p>
+<label for="answer"><strong>Te souviens-tu de ces quatre minutes, après un cours de salsa&nbsp;?</strong></label>
+<p>Je t’avais confié ce qui, sans que tu le saches, m’aidait à tenir…</p>
+<p>Ça commence par un « S »…</p>
 <input id="answer" placeholder="Ta réponse" autocomplete="off" autocapitalize="off" maxlength="60" required aria-describedby="hint">
 <button type="submit">Ouvrir mon cadeau</button>
 <div id="hint" role="status"></div>
@@ -241,7 +242,7 @@ form.addEventListener('submit',event=>{
  event.preventDefault()
  if(form.hidden)return
  const value=answer.value.trim().toLowerCase().replace(/^un\s+/,'')
- if(value!=='sourire'){
+ if(!['sour','souri','sourir','sourire'].includes(value)){
   document.querySelector('#hint').textContent='Essaie encore… Pense à ce qui illumine ton visage.'
   answer.select()
   return
