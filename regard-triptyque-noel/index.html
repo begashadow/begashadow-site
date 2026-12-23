@@ -84,7 +84,10 @@ main{margin-top:0}
  #decor{aspect-ratio:1672/941}
  .feuilles-raccord{position:absolute;pointer-events:none;left:15.31%;top:58.45%;width:4.67%;height:17.2%;background:url("medias/veillee.svg?v=2") 88% 55% / 2143.59% 580.86%;filter:brightness(.7);mask-image:linear-gradient(transparent,#000 21%,#000 85%,transparent),linear-gradient(90deg,transparent,#000 35%,#000 72%,transparent);mask-composite:intersect}
  .toile-grise::before{content:"";position:absolute;inset:0;background:url("medias/veillee.svg?v=2") 89.6% 52% / 880% 495.26% no-repeat;transform:scaleX(-1);filter:brightness(.78);mask-image:linear-gradient(transparent,#000 31%,#000),linear-gradient(90deg,transparent,#000 5%,#000 94%,transparent);mask-composite:intersect}
- .toile-grise::after{content:"";position:absolute;width:80%;aspect-ratio:1;left:11%;bottom:-22%;transform:rotate(-7deg);box-shadow:4px 6px 11px #000b,inset 2px 2px 2px #ffe2aa99,inset -3px 0 2px #1b1512aa;
+ .toile-grise>span::before,.toile-grise>span::after{content:"";position:absolute;pointer-events:none}
+ .toile-grise>span::before{right:99.85%;top:-1.6%;height:100%;width:4.35%;transform:skewY(21deg);transform-origin:left top;background:repeating-linear-gradient(0deg,#fff1 0 1px,#0001 1px 2px),linear-gradient(90deg,#30261f,#625344 80%,#88735a);box-shadow:-3px 4px 6px #0007}
+ .toile-grise>span::after{left:-4.2%;top:-1.6%;width:104.2%;height:1.75%;clip-path:polygon(0 0,96% 0,100% 100%,4% 100%);background:linear-gradient(#80684e,#d5b68b)}
+ .toile-grise>span{position:absolute;width:80%;aspect-ratio:1;left:11%;bottom:-22%;transform:rotate(-7deg);box-shadow:2px 7px 12px #000b,inset 1px 1px 1px #ffe2aad9,inset -3px 0 2px #1b1512aa;
  background:linear-gradient(130deg,#ffbb501a,transparent 46%,#120c0844),url('medias/toile-carree.png') center/contain no-repeat}
  .toile-grise{position:absolute;left:3.708%;top:54.729%;width:14.474%;aspect-ratio:1;pointer-events:none;
  clip-path:polygon(0 0,100% 0,100% 82.4%,93% 82.6%,86% 84%,80% 84%,75% 85%,70% 86%,66% 88%,62% 92%,60% 96%,59% 100%,51% 100%,51% 87%,32% 84%,23% 82%,18% 79%,12% 79%,7% 81%,0 78%)}
@@ -126,7 +129,7 @@ main{margin-top:0}
 <div id="scene" hidden>
 <div class="paysage"><main><h1 tabindex="-1">Regard Triptyque</h1>
 <picture><source media="(min-width:820px) and (orientation:landscape)" srcset="medias/veillee.svg?v=2" width="1672" height="941"><img id="decor" src="medias/decor-mobile.webp" width="942" height="1670" alt="Grand cadre doré sur un chevalet au bord de la rivière de montagne, poupée, cadeaux sous les arbres et feu de camp"></picture>
-<div class="feuilles-raccord desktop-only" aria-hidden="true"></div><div class="toile-grise desktop-only" aria-hidden="true"></div>
+<div class="feuilles-raccord desktop-only" aria-hidden="true"></div><div class="toile-grise desktop-only" aria-hidden="true"><span></span></div>
 <canvas id="nature" aria-hidden="true"></canvas>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
 <div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
