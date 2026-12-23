@@ -83,8 +83,13 @@ main{margin-top:0}
  .paysage{width:min(100vw,177.683vh);width:min(100vw,177.683svh);max-width:none;margin:0 auto;box-shadow:none}
  #decor{aspect-ratio:1672/941}
  /* Rehausser uniquement la moulure et le support du chevalet panoramique. */
- .cadre-pc{position:absolute;inset:0;pointer-events:none;background:url("medias/decor-panoramique.webp") center/100% 100% no-repeat;transform-origin:50% 37.78%;transform:scaleY(1.18);clip-path:polygon(16.68% 7.98%,46.88% 7.98%,46.88% 7.2%,47.15% 7.2%,47.15% 6.37%,48.87% 6.37%,48.87% 5.65%,51.02% 5.65%,51.02% 6.37%,52.88% 6.37%,52.88% 7.2%,53.1% 7.2%,53.1% 7.98%,81.34% 7.98%,81.34% 67.9%,64.1% 67.9%,64.1% 69.1%,35.6% 69.1%,35.6% 67.9%,16.68% 67.9%)}
- #film,#movie{left:19.74%;top:8.55%;width:58.5%;height:auto;aspect-ratio:16/9}
+ .cadre-pc{position:absolute;inset:0;pointer-events:none;background:url("medias/decor-panoramique.webp") center/100% 100% no-repeat;transform-origin:48.99% 37.78%;transform:scale(.9,1.062);clip-path:polygon(16.68% 7.98%,46.88% 7.98%,46.88% 7.2%,47.15% 7.2%,47.15% 6.37%,48.87% 6.37%,48.87% 5.65%,51.02% 5.65%,51.02% 6.37%,52.88% 6.37%,52.88% 7.2%,53.1% 7.2%,53.1% 7.98%,81.34% 7.98%,81.34% 67.9%,64.1% 67.9%,64.1% 69.1%,35.6% 69.1%,35.6% 67.9%,16.68% 67.9%)}
+ /* Prolonger les deux berges derrière la moulure réduite. */
+ .rives-pc{position:absolute;inset:0;pointer-events:none}
+ .rives-pc:before,.rives-pc:after{content:"";position:absolute;inset:0;background:url("medias/decor-panoramique.webp") center/100% 100% no-repeat;transform:scaleX(1.55);mask-image:linear-gradient(transparent 5%,black 7.7%,black 68.3%,transparent 75%)}
+ .rives-pc:before{transform-origin:9% center;clip-path:inset(5% 83.44% 25% 9%)}
+ .rives-pc:after{transform-origin:89% center;clip-path:inset(5% 11% 25% 81.51%)}
+ #film,#movie{left:22.665%;top:11.473%;width:52.65%;height:auto;aspect-ratio:16/9}
  #film:after{width:7%}#film:is(:hover,:focus-visible):after{width:8%}
  .portrait-only{display:none!important}.desktop-only{display:block!important}
  #fire-zone{left:78.5%;top:69%;width:12.5%;height:23.5%}
@@ -123,6 +128,7 @@ main{margin-top:0}
 <div class="paysage"><main><h1 tabindex="-1">Regard Triptyque</h1>
 <picture><source media="(min-width:820px) and (orientation:landscape)" srcset="medias/decor-panoramique.webp" width="1672" height="941"><img id="decor" src="medias/decor-mobile.webp" width="942" height="1670" alt="Grand cadre doré sur un chevalet au bord de la rivière de montagne, poupée, cadeaux sous les arbres et feu de camp"></picture>
 <canvas id="nature" aria-hidden="true"></canvas>
+<div class="rives-pc desktop-only" aria-hidden="true"></div>
 <div class="cadre-pc desktop-only" aria-hidden="true"></div>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
 <div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
