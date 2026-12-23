@@ -82,14 +82,7 @@ main{margin-top:0}
  #scene{min-height:100vh;min-height:100svh;display:grid;place-items:center}
  .paysage{width:min(100vw,177.683vh);width:min(100vw,177.683svh);max-width:none;margin:0 auto;box-shadow:none}
  #decor{aspect-ratio:1672/941}
- /* Rehausser uniquement la moulure et le support du chevalet panoramique. */
- .cadre-pc{position:absolute;inset:0;pointer-events:none;background:url("medias/decor-panoramique.webp") center/100% 100% no-repeat;transform-origin:48.99% 37.78%;transform:scale(.9,1.062);clip-path:polygon(16.68% 7.98%,46.88% 7.98%,46.88% 7.2%,47.15% 7.2%,47.15% 6.37%,48.87% 6.37%,48.87% 5.65%,51.02% 5.65%,51.02% 6.37%,52.88% 6.37%,52.88% 7.2%,53.1% 7.2%,53.1% 7.98%,81.34% 7.98%,81.34% 67.9%,64.1% 67.9%,64.1% 69.1%,35.6% 69.1%,35.6% 67.9%,16.68% 67.9%)}
- /* Prolonger les deux berges derrière la moulure réduite. */
- .rives-pc{position:absolute;inset:0;pointer-events:none}
- .rives-pc:not(.ready):before,.rives-pc:not(.ready):after{content:"";position:absolute;inset:0;background:url("medias/decor-panoramique.webp") center/100% 100% no-repeat;transform:scaleX(1.55);mask-image:linear-gradient(transparent 5%,black 7.7%,black 68.3%,transparent 75%)}
- .rives-pc:before{transform-origin:9% center;clip-path:inset(5% 83.44% 25% 9%)}
- .rives-pc:after{transform-origin:89% center;clip-path:inset(5% 11% 25% 81.51%)}
- #film,#movie{left:22.665%;top:11.473%;width:52.65%;height:auto;aspect-ratio:16/9}
+ #film,#movie{left:22.61%;top:11.36%;width:52.87%;height:auto;aspect-ratio:16/9}
  #film:after{width:7%}#film:is(:hover,:focus-visible):after{width:8%}
  .portrait-only{display:none!important}.desktop-only{display:block!important}
  #fire-zone{left:78.5%;top:69%;width:12.5%;height:23.5%}
@@ -126,10 +119,8 @@ main{margin-top:0}
 
 <div id="scene" hidden>
 <div class="paysage"><main><h1 tabindex="-1">Regard Triptyque</h1>
-<picture><source media="(min-width:820px) and (orientation:landscape)" srcset="medias/decor-panoramique.webp" width="1672" height="941"><img id="decor" src="medias/decor-mobile.webp" width="942" height="1670" alt="Grand cadre doré sur un chevalet au bord de la rivière de montagne, poupée, cadeaux sous les arbres et feu de camp"></picture>
-<div class="rives-pc desktop-only" aria-hidden="true"></div>
+<picture><source media="(min-width:820px) and (orientation:landscape)" srcset="medias/veillee.svg" width="1672" height="941"><img id="decor" src="medias/decor-mobile.webp" width="942" height="1670" alt="Grand cadre doré sur un chevalet au bord de la rivière de montagne, poupée, cadeaux sous les arbres et feu de camp"></picture>
 <canvas id="nature" aria-hidden="true"></canvas>
-<div class="cadre-pc desktop-only" aria-hidden="true"></div>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
 <div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
 <div id="fire-zone"><button id="fire-toggle" aria-pressed="false" aria-label="Activer le bruit du feu" title="Activer le bruit du feu"></button><span id="fire-status" role="status" aria-live="polite"></span></div>
@@ -139,7 +130,7 @@ main{margin-top:0}
 </div>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 
-<script defer src="medias/nature.js?v=9"></script>
+<script defer src="medias/nature.js?v=10"></script>
 <script>
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
@@ -172,11 +163,11 @@ for(const [x,y,s] of [[610,162,1.4],[546,247,1.12],[540,201,0.95],[592,202,1.1],
  stage.append(star);
 }
 // The panoramic illustration uses its own positions for stars and light bulbs.
-for(const [x,y,scale] of [[71,69,.8],[97,40,1],[165,7,1],[211,31,.65],[242,26,.8],[247,54,1.1],[261,72,1.1],[298,41,.8],[336,27,.8],[237,124,1],[258,137,.9],[193,172,1],[152,197,1.1],[132,204,.8],[82,211,1.1],[55,230,.8],[20,253,1],[1379,126,.9],[1395,140,.9],[1422,147,1],[1448,155,1.1],[1474,156,1.15],[1500,153,.85],[1528,145,1],[1551,131,1],[1566,110,.85],[1579,171,1],[1597,177,.9],[1637,191,1.1],[1660,215,1.1],[1612,145,.7],[1641,77,1],[1652,51,1],[1606,31,.85],[1485,22,.8]]){
+for(const [x,y,scale] of [[97,40,.75],[165,7,.8],[262,24,.75],[284,20,.75],[304,42,.85],[340,27,.75],[300,56,.68],[275,75,.9],[234,93,.7],[178,107,.7],[67,186,.8],[38,202,.65],[1311,122,.8],[1352,134,.8],[1390,140,.9],[1424,154,.8],[1476,155,.75],[1513,151,.9],[1549,132,.8],[1566,110,.75],[1578,171,.72],[1613,183,.8],[1634,193,.8],[1656,217,.72],[1545,76,.7],[1604,53,.75],[1654,58,.75]]){
  const bulb=document.createElement('span');bulb.className='garland-light desktop-only';bulb.setAttribute('aria-hidden','true');
  bulb.style.cssText='left:'+(100*x/1672)+'%;top:'+(100*y/941)+'%;--glow-size:'+(2.2*scale)+'%;--twinkle-duration:'+(2.3+Math.random()*3.7).toFixed(2)+'s;--twinkle-delay:'+(-Math.random()*6).toFixed(2)+'s';stage.append(bulb);
 }
-for(const [x,y,scale] of [[406,10,.7],[458,36,.8],[514,12,.7],[572,50,1.1],[631,30,.7],[676,12,.84],[711,47,.8],[768,39,.8],[945,17,1.1],[953,51,.6],[982,31,.78],[1024,22,.74],[1111,49,1],[1148,35,.9],[1189,47,1.15],[1226,29,1.2],[1257,12,1.1],[1290,30,.9],[1345,54,.8],[220,192,.74],[237,220,.7],[197,249,.8],[258,250,.6],[1397,210,.8],[1432,196,.8],[1477,227,.8],[1516,205,.62],[1555,211,.74]]){
+for(const [x,y,scale] of [[406,10,.7],[458,36,.8],[514,12,.7],[631,30,.7],[676,12,.84],[768,39,.8],[945,17,1.1],[982,31,.78],[1024,22,.74],[1111,49,1],[1148,35,.9],[1226,29,1.2],[1257,12,1.1],[1290,30,.9],[220,162,.74],[197,148,.8],[1397,210,.8],[1432,196,.8],[1477,227,.8]]){
  const star=document.createElement('span');star.className='sky-star desktop-only';star.setAttribute('aria-hidden','true');
  star.style.cssText='left:'+(100*x/1672)+'%;top:'+(100*y/941)+'%;--star-size:'+(1.05*scale)+'%;--star-duration:'+(2.6+Math.random()*5.5).toFixed(2)+'s;--star-delay:'+(-Math.random()*8).toFixed(2)+'s';stage.append(star);
 }

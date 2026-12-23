@@ -43,16 +43,16 @@
     width:1672,height:941,
     region:{
       cloud:[
-        [[87,305],[117,313],[143,316],[169,304],[204,308],[235,321],[272,328],[276,355],[247,359],[211,350],[178,337],[145,332],[112,328]],
-        [[1366,329],[1393,323],[1418,333],[1440,323],[1462,324],[1483,310],[1502,313],[1521,300],[1540,307],[1564,303],[1594,296],[1608,307],[1599,326],[1567,340],[1540,346],[1507,350],[1474,354],[1441,351],[1402,366],[1367,375]]
+        [[100,295],[185,297],[306,304],[308,326],[191,323],[108,314]],
+        [[1330,336],[1435,343],[1510,327],[1543,332],[1533,350],[1425,366],[1328,359]]
       ],
       water:[
-        [[410,672],[567,670],[694,677],[790,681],[892,691],[1001,694],[1119,710],[1167,700],[1215,722],[1302,737],[1347,755],[1328,784],[1286,799],[1215,820],[1162,842],[1126,856],[1053,850],[1011,826],[986,827],[931,817],[875,823],[824,836],[755,828],[712,844],[662,817],[598,813],[535,818],[500,791],[479,766],[448,746],[430,724]],
+        [[410,680],[567,670],[694,677],[790,681],[892,691],[1001,694],[1119,710],[1167,700],[1215,722],[1302,737],[1347,755],[1328,784],[1286,799],[1215,820],[1162,842],[1126,856],[1053,850],[1011,826],[986,827],[931,817],[875,823],[824,836],[755,828],[712,844],[662,817],[598,813],[535,818],[500,791],[479,766],[448,746],[430,724]],
         [[867,866],[911,862],[952,861],[1000,868],[1051,856],[1103,864],[1148,862],[1196,881],[1204,910],[1168,924],[1190,941],[913,941],[923,927],[882,908],[851,883]]
       ],
       fire:[[[1315,854],[1322,813],[1344,782],[1350,752],[1359,721],[1374,690],[1384,659],[1397,683],[1408,709],[1419,718],[1413,752],[1435,769],[1451,791],[1481,806],[1506,834],[1513,866],[1477,879],[1427,886],[1386,868],[1351,870]]]
     },
-    easel:[[[632,648],[677,648],[588,864],[543,864]],[[995,648],[1034,648],[1125,862],[1080,863]],[[815,648],[854,648],[854,864],[815,864]]],
+    easel:[[[619,655],[676,655],[590,875],[540,875]],[[991,655],[1044,655],[1130,875],[1076,875]],[[814,655],[859,655],[859,875],[814,875]],[[610,642],[1056,642],[1056,675],[610,675]]],
     rocks:[[790,700,45,16,0],[881,706,41,14,0],[1216,705,67,23,0],[692,751,62,22,0],[460,789,59,40,.4],[771,842,48,20,-.1],[985,858,60,24,.03],[1178,850,43,22,-.2],[1008,904,58,29,.05],[883,919,79,32,0],[1156,925,64,23,0],[1115,820,45,15,0],[612,820,41,13,0],[1069,706,39,16,0]],
     cloudCrops:[[67,285,211,90],[1362,285,294,101]],
     waterBands:[[668,859,12,2],[857,941,16,2]],
@@ -83,51 +83,17 @@
       g.globalCompositeOperation='destination-out';
       g.filter='blur('+Math.max(1,3*sx)+'px)';
       // Keep the legs of the restored wooden easel entirely static.
-      for(const points of profile.easel){path(g,points);g.fill();}
+      g.save();
+      if(profile===desktop){g.filter='none';g.lineJoin='round';g.lineWidth=28;}
+      for(const points of profile.easel){path(g,points);g.fill();if(profile===desktop)g.stroke();}
+      g.restore();
       for (const [x,y,rx,ry,angle] of profile.rocks) {
         g.beginPath();g.ellipse(x,y,rx,ry,angle,0,Math.PI*2);g.fill();
       }
     }
     return c;
   }
-  // Static panorama shared by the easel backdrop and the moving mist.
-  let panorama;
-  const mountains=new Image();
-  mountains.onload=()=>{panorama=null;paintBanks()};
-  function loadPeaks(){
-    if(img.naturalWidth===1672&&!mountains.src)mountains.src='medias/sommets.png';
-  }
-  function paintBanks(){
-    const host=document.querySelector('.rives-pc');
-    if(!host||panorama||!img.complete||img.naturalWidth!==1672)return;
-    const c=document.createElement('canvas');c.width=1672;c.height=941;
-    const g=c.getContext('2d');g.drawImage(img,0,0);
-    const pixels=g.getImageData(0,0,1672,941),dst=pixels.data,src=dst.slice();
-    const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-    for(let y=153;y<445;y++){
-      const weight=smooth((y-153)/65)*smooth((445-y)/65);
-      for(const [a,b,d] of [[121,338,-65],[1300,1551,67]]){
-        for(let x=Math.ceil(a);x<=b;x++){
-          const u=d<0?(x-a)/(b-a):(b-x)/(b-a);
-          const sample=x+d*smooth(u)*weight;
-          const i=4*(1672*y+x),j=4*(1672*y+Math.floor(sample)),f=sample%1;
-          for(let k=0;k<3;k++)dst[i+k]=src[j+k]*(1-f)+src[j+k+4]*f;
-        }
-      }
-    }
-    g.putImageData(pixels,0,0);
-    if(mountains.complete&&mountains.naturalWidth){
-      const patch=document.createElement('canvas');patch.width=1672;patch.height=941;
-      const b=patch.getContext('2d');
-      b.drawImage(mountains,76,151,275,275);
-      b.globalCompositeOperation='destination-in';
-      b.filter='blur(8px)';
-      path(b,[[99,277],[127,268],[118,234],[153,239],[161,212],[192,208],[197,177],[345,163],[347,414],[237,391],[187,368],[114,365]]);
-      b.fill();
-      g.drawImage(patch,0,0);
-    }
-    c.style.position="absolute";c.style.zIndex="1";c.style.inset="0";c.style.maskImage="linear-gradient(transparent 17%,black 24%,black 40%,transparent 46%)";host.replaceChildren(c);panorama=c;
-  }
+  let texture=img;
   function resize() {
     if (!img.complete || !img.naturalWidth || !canvas.clientWidth) return false;
     const current = img.naturalWidth > img.naturalHeight ? desktop : portrait;
@@ -135,6 +101,12 @@
     const w = Math.min(VW, Math.max(320, Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1,1.4))));
     const h = Math.round(w * VH / VW);
     if (w === width && h === height) return true;
+    texture=img;
+    if(profile===desktop){
+      texture=document.createElement('canvas');
+      texture.width=VW;texture.height=VH;
+      texture.getContext('2d').drawImage(img,0,0,VW,VH);
+    }
     width=w;height=h;sx=w/VW;sy=h/VH;
     canvas.width=layer.width=w;
     canvas.height=layer.height=h;
@@ -160,7 +132,7 @@
     ctx.globalAlpha=1;
   }
   function sample(x,y,w,h,dx=0,dy=0,dw=w,dh=h) {
-    lc.drawImage(img,x*img.naturalWidth/VW,y*img.naturalHeight/VH,w*img.naturalWidth/VW,h*img.naturalHeight/VH,x+dx,y+dy,dw,dh);
+    lc.drawImage(texture,x*img.naturalWidth/VW,y*img.naturalHeight/VH,w*img.naturalWidth/VW,h*img.naturalHeight/VH,x+dx,y+dy,dw,dh);
   }
   // Original cloud texture moves slowly, softly blended into the mountains.
   function clouds(t) {
@@ -168,10 +140,8 @@
     const dx=26*Math.sin(t*.105)+7*Math.sin(t*.177);
     const dy=3*Math.sin(t*.19);
     if(profile===desktop){
-      if(!panorama)return;
-      // Sample past both mask edges to avoid rectangular seams.
-      lc.drawImage(panorama,0,226,1672,202,dx*.32,226+dy*.45,1672,202);
-      composite('cloud',.64);return;
+      sample(0,160,VW,310,dx*.14,dy*.28);
+      composite('cloud',.52);return;
     }
     for (const [x,y,w,h] of profile.cloudCrops) sample(x,y,w,h,dx,dy);
     composite('cloud',.96);
@@ -184,13 +154,13 @@
   });
   function water(t) {
     prep();
-    for (const [a,b] of (profile===portrait?[[1035,1282],[1575,1670]]:[[668,859],[857,941]])) {
+    for (const [a,b] of (profile===portrait?[[1035,1282],[1575,1670]]:[[657,859],[857,941]])) {
       for (let y=a;y<b;y+=4) {
         const near=(y-a)/(b-a);
         const dx=(1.6+near*4.1)*Math.sin(y*.109-t*3.2)+1.7*Math.sin(y*.045+t*2.2);
         const dy=(1.2+near*2.7)*Math.sin(y*.094-t*4.8);
         const from=Math.max(0,Math.min(VH-5,y-dy));
-        lc.drawImage(img,0,from*img.naturalHeight/VH,img.naturalWidth,Math.min(5,VH-from)*img.naturalHeight/VH,dx,y,VW,5.1);
+        lc.drawImage(texture,0,from*img.naturalHeight/VH,img.naturalWidth,Math.min(5,VH-from)*img.naturalHeight/VH,dx,y,VW,5.1);
       }
     }
     // Specular ripples expand and travel from upstream to the foreground.
@@ -235,7 +205,7 @@
       const dx=(1.8+top*8.4)*Math.sin(y*.086+t*7.2)+top*4*Math.sin(y*.043-t*5.1);
       const dy=2.5*Math.sin(y*.073+t*8.5);
       const from=Math.max(0,Math.min(VH-6,y+dy));
-      lc.drawImage(img,x0*img.naturalWidth/VW,from*img.naturalHeight/VH,w*img.naturalWidth/VW,6*img.naturalHeight/VH,x0+dx,y,w,6);
+      lc.drawImage(texture,x0*img.naturalWidth/VW,from*img.naturalHeight/VH,w*img.naturalWidth/VW,6*img.naturalHeight/VH,x0+dx,y,w,6);
     }
     const glow=lc.createRadialGradient(gx,gy,0,gx,gy,radius);
     glow.addColorStop(0,'rgba(255,211,91,'+(0.03+0.035*(1+Math.sin(t*9.2)))+')');
@@ -255,7 +225,7 @@
     frame=requestAnimationFrame(tick);
   }
   function update() {
-    loadPeaks();paintBanks();
+
     if(motion.matches || document.hidden || scene.hidden) {
       if(frame)cancelAnimationFrame(frame);
       frame=0;ctx.clearRect(0,0,VW,VH);return;
