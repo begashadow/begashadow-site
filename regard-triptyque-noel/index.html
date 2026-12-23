@@ -82,6 +82,7 @@ main{margin-top:0}
  #scene{min-height:100vh;min-height:100svh;display:grid;place-items:center}
  .paysage{width:min(100vw,177.683vh);width:min(100vw,177.683svh);max-width:none;margin:0 auto;box-shadow:none}
  #decor{aspect-ratio:1672/941}
+ .feuilles-raccord{position:absolute;pointer-events:none;left:15.31%;top:58.45%;width:4.67%;height:17.2%;background:url("medias/veillee.svg?v=2") 88% 55% / 2143.59% 580.86%;filter:brightness(.7);mask-image:linear-gradient(transparent,#000 21%,#000 85%,transparent),linear-gradient(90deg,transparent,#000 35%,#000 72%,transparent);mask-composite:intersect}
  .toile-grise::before{content:"";position:absolute;inset:0;background:url("medias/veillee.svg?v=2") 89.6% 52% / 880% 495.26% no-repeat;transform:scaleX(-1);filter:brightness(.78);mask-image:linear-gradient(transparent,#000 31%,#000),linear-gradient(90deg,transparent,#000 5%,#000 94%,transparent);mask-composite:intersect}
  .toile-grise::after{content:"";position:absolute;width:80%;aspect-ratio:1;left:11%;bottom:-22%;transform:rotate(-7deg);box-shadow:4px 6px 11px #000b,inset 2px 2px 2px #ffe2aa99,inset -3px 0 2px #1b1512aa;
  background:linear-gradient(130deg,#ffbb501a,transparent 46%,#120c0844),url('medias/toile-carree.png') center/contain no-repeat}
@@ -125,7 +126,7 @@ main{margin-top:0}
 <div id="scene" hidden>
 <div class="paysage"><main><h1 tabindex="-1">Regard Triptyque</h1>
 <picture><source media="(min-width:820px) and (orientation:landscape)" srcset="medias/veillee.svg?v=2" width="1672" height="941"><img id="decor" src="medias/decor-mobile.webp" width="942" height="1670" alt="Grand cadre doré sur un chevalet au bord de la rivière de montagne, poupée, cadeaux sous les arbres et feu de camp"></picture>
-<div class="toile-grise desktop-only" aria-hidden="true"></div>
+<div class="feuilles-raccord desktop-only" aria-hidden="true"></div><div class="toile-grise desktop-only" aria-hidden="true"></div>
 <canvas id="nature" aria-hidden="true"></canvas>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
 <div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
@@ -136,7 +137,7 @@ main{margin-top:0}
 </div>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 
-<script defer src="medias/nature.js?v=13"></script>
+<script defer src="medias/nature.js?v=14"></script>
 <script>
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
