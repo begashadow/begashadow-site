@@ -137,7 +137,7 @@ main{margin-top:0}
 </div>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 
-<script defer src="medias/nature.js?v=14"></script>
+<script defer src="medias/nature.js?v=15"></script>
 <script>
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
@@ -174,9 +174,9 @@ for(const [x,y,scale] of [[97,40,.75],[165,7,.8],[262,24,.75],[284,20,.75],[304,
  const bulb=document.createElement('span');bulb.className='garland-light desktop-only';bulb.setAttribute('aria-hidden','true');
  bulb.style.cssText='left:'+(100*x/1672)+'%;top:'+(100*y/941)+'%;--glow-size:'+(2.2*scale)+'%;--twinkle-duration:'+(2.3+Math.random()*3.7).toFixed(2)+'s;--twinkle-delay:'+(-Math.random()*6).toFixed(2)+'s';stage.append(bulb);
 }
-for(const [x,y,scale] of [[406,10,.7],[458,36,.8],[514,12,.7],[631,30,.7],[676,12,.84],[768,39,.8],[945,17,1.1],[982,31,.78],[1024,22,.74],[1111,49,1],[1148,35,.9],[1226,29,1.2],[1257,12,1.1],[1290,30,.9],[220,162,.74],[197,148,.8],[1397,210,.8],[1432,196,.8],[1477,227,.8]]){
+for(const [x,y,scale] of [[406,10,.7],[458,36,.8],[514,12,.7],[631,30,.7],[676,12,.84],[768,39,.8],[945,17,1.1],[982,31,.78],[1024,22,.74],[1093,46,.55],[1111,49,.85],[1134,42,.53],[1148,35,.9],[1164,31,.6],[1179,25,.72],[1190,40,.55],[1200,23,1.22],[1212,16,.72],[1226,29,.92],[1234,11,.57],[1257,12,.85],[1290,30,.9],[220,162,.74],[197,148,.8],[1397,210,.8],[1432,196,.8],[1477,227,.8]]){
  const star=document.createElement('span');star.className='sky-star desktop-only';star.setAttribute('aria-hidden','true');
- star.style.cssText='left:'+(100*x/1672)+'%;top:'+(100*y/941)+'%;--star-size:'+(1.05*scale)+'%;--star-duration:'+(2.6+Math.random()*5.5).toFixed(2)+'s;--star-delay:'+(-Math.random()*8).toFixed(2)+'s';stage.append(star);
+ star.style.cssText='left:'+(100*x/1672)+'%;top:'+(100*y/941)+'%;--star-size:'+(1.12*scale)+'%;--star-duration:'+(4.5+1.2*Math.sin(x)).toFixed(2)+'s;--star-delay:'+(-x%7).toFixed(2)+'s';stage.append(star);
 }
 const fireToggle=$('#fire-toggle'),fireStatus=$('#fire-status')
 let ac,fireEnabled=false,fireBusy=false,fireGain,fireNoticeTimer

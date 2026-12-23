@@ -160,20 +160,13 @@
     const dx=26*Math.sin(t*.105)+7*Math.sin(t*.177);
     const dy=3*Math.sin(t*.19);
     if(profile===desktop){
-      sample(0,160,VW,310,dx*.72,dy*.62);
-      // Brume en déplacement continu, limitée aux deux vallées.
-      for(const [x0,x1,y0,tilt] of [[85,319,305,11],[1320,1555,352,-14]]){
-        for(let i=0;i<17;i++){
-          const u=(i*.618+t*(.029+.006*(i%3)))%1;
-          const x=x0+(x1-x0)*u,y=y0+tilt*u+5*Math.sin(i*4.2+t*.46);
-          lc.save();lc.translate(x,y);lc.scale(2.8,1);
-          const r=9+5*Math.cos(i*2.7),g=lc.createRadialGradient(0,0,0,0,0,r);
-          g.addColorStop(0,'rgba(215,232,255,'+(.34*Math.sin(Math.PI*u))+')');
-          g.addColorStop(1,'rgba(171,201,246,0)');
-          lc.fillStyle=g;lc.fillRect(-r,-r,r*2,r*2);lc.restore();
-        }
-      }
-      composite('cloud',.88);return;
+      // Même vent dans les deux vallées, avec fondu à chaque boucle.
+      const phase=(t/14)%1;
+      sample(0,160,VW,310,36*(phase-.5),0);
+      lc.globalAlpha=Math.cos(Math.PI*phase)**2;
+      sample(0,160,VW,310,36*((phase+.5)%1-.5),0);
+      lc.globalAlpha=1;
+      composite('cloud',.92);return;
     }
     for (const [x,y,w,h] of profile.cloudCrops) sample(x,y,w,h,dx,dy);
     composite('cloud',.96);
@@ -251,22 +244,12 @@
       ctx.drawImage(texture,1310,587,205,197,1310,587,205,197);
       lc.setTransform(1,0,0,1,0,0);
       for(let row=Math.floor(y0*sy);row<y1*sy;row++){
-        const y=row/sy,k=Math.min(1,Math.max(0,(805-y)/120));
-        const dx=k*(6*Math.sin(.074*y+6*t)+3*Math.sin(.13*y+8*t));
-        const dy=k*(6*Math.sin(5*t+.038*y)+3*Math.cos(.067*y+7*t));
+        const y=row/sy,k=Math.min(1,Math.max(0,(812-y)/106));
+        const dx=k*(5*Math.sin(.041*y+4.5*t)+2*Math.sin(.076*y+6*t));
+        const dy=k*(7*Math.sin(4.5*t+.041*y)+2*Math.cos(.076*y+6*t));
         lc.drawImage(texture,x0,y+dy,w,1/sy,(x0+dx)*sx,row,w*sx,1);
       }
-      // Flammèche latérale indépendante, ancrée au-dessus des bûches.
-      lc.save();
-      const sway=7*Math.sin(t*7.4)+3*Math.sin(t*13);
-      const lift=10*Math.sin(t*6.2)+5*Math.sin(t*11.3);
-      for(let row=Math.floor(704*sy);row<801*sy;row++){
-        const y=row/sy, a=Math.min(1,Math.max(0,(798-y)/66));
-        const blend=Math.min(1,(y-703)/17,a*4);
-        lc.globalAlpha=blend;
-        lc.drawImage(texture,1417,y+a*lift,44,1/sy,(1417+a*(sway+3*Math.sin(t*8+y*.14)))*sx,row,44*sx,1);
-      }
-      lc.restore();
+
       lc.setTransform(sx,0,0,sy,0,0);
     }else for(let y=y0;y<y1;y+=5) {
       const top=Math.max(0,(y1-y)/(y1-y0));
@@ -276,7 +259,7 @@
       lc.drawImage(texture,x0*img.naturalWidth/VW,from*img.naturalHeight/VH,w*img.naturalWidth/VW,6*img.naturalHeight/VH,x0+dx,y,w,6);
     }
     const glow=lc.createRadialGradient(gx,gy,0,gx,gy,radius);
-    glow.addColorStop(0,'rgba(255,211,91,'+(0.03+0.035*(1+Math.sin(t*9.2)))+')');
+    glow.addColorStop(0,'rgba(255,211,91,'+(0.03+0.035*(1+Math.sin(t*4.5+.041*760)))+')');
     glow.addColorStop(1,'rgba(255,118,20,0)');
     lc.fillStyle=glow;lc.fillRect(gx-radius,gy-radius,radius*2,radius*2);
     composite('fire',profile===desktop?1:.95);
