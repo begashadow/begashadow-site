@@ -275,7 +275,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 const wide=matchMedia('(min-width:820px) and (orientation:landscape)')
 const play=$('#film'),slot=$('#movie-slot'),shade=$('#cinema-shade'),root=document.documentElement,paysage=$('.paysage')
-let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry='',returnTimer=0,returning=false
+let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry='',returnTimer=0,returning=false,endExitRequested=false
 const cinemaStart=259,cinemaFull=263,cinemaEnd=291,videoRatio=16/9
 function cinemaProgress(seconds){
  if(!Number.isFinite(seconds)||seconds<cinemaStart||seconds>=cinemaEnd)return 0
@@ -306,16 +306,26 @@ function resetCinema(){
  for(const name of ['--shade','--matte-top','--matte-bottom','--matte-left','--matte-right'])shade.style.removeProperty(name)
  lastGeometry=''
 }
+function exitFullscreenAtEnd(){
+ if(endExitRequested)return
+ const active=document.fullscreenElement||document.webkitFullscreenElement
+ if(!active)return
+ const exit=document.exitFullscreen||document.webkitExitFullscreen
+ if(!exit)return
+ endExitRequested=true
+ try{const pending=exit.call(document);if(pending&&pending.catch)pending.catch(()=>{})}catch{}
+}
 function finishCinema(){
- if(returning||!root.classList.contains('cinema-mode'))return
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){resetCinema();return}
+ if(returning)return
+ if(!root.classList.contains('cinema-mode')){exitFullscreenAtEnd();return}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){resetCinema();exitFullscreenAtEnd();return}
  returning=true
  root.classList.remove('cinema-full')
  stage.classList.remove('camera-instant')
  stage.classList.add('camera-returning');shade.classList.add('camera-returning')
  stage.style.setProperty('--camera-transform','translate3d(0,0,0) scale(1)')
  shade.style.setProperty('--shade','0')
- returnTimer=setTimeout(resetCinema,1230)
+ returnTimer=setTimeout(()=>{resetCinema();exitFullscreenAtEnd()},1230)
 }
 function renderCinema(seconds,instant=false){
  const p=cinemaProgress(seconds)
@@ -351,6 +361,7 @@ function syncCinema(forceInstant=false){
   const time=ytPlayer.getCurrentTime(),state=ytPlayer.getPlayerState()
   if(state===0){finishCinema();stage.classList.remove('playing');lastPosition=null;return}
   if(time>=cinemaEnd){finishCinema();lastPosition=time;return}
+  endExitRequested=false
   const seek=lastPosition!==null&&Math.abs(time-lastPosition)>1
   renderCinema(time,forceInstant||state!==1||seek)
   lastPosition=time
@@ -390,7 +401,7 @@ function enterPageFullscreen(){
 }
 function startClip(){
  if(!movie.hidden)return
- session++;lastPosition=null
+ session++;lastPosition=null;endExitRequested=false
  play.hidden=true
  stage.classList.add('playing')
  movie.hidden=false
