@@ -194,7 +194,7 @@ html.cinema-mode #fullscreen-toggle,html.cinema-mode #replay-toggle{display:none
 <div class="feuilles-raccord desktop-only" aria-hidden="true"></div><div class="toile-grise desktop-only" aria-hidden="true"><span></span></div>
 <canvas id="nature" aria-hidden="true"></canvas>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
-<a id="gallery-gift" class="hot" href="galerie.html" title="Entrer dans la galerie d’art" aria-label="Entrer dans la galerie d’art"></a>
+<a id="gallery-gift" class="hot" href="galerie.html?v=180" title="Entrer dans la galerie d’art" aria-label="Entrer dans la galerie d’art"></a>
 <div id="movie-slot" aria-hidden="true"></div>
 <div id="movie" hidden><iframe id="clip-player" title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
 <button id="doll-hotspot" class="hot" aria-haspopup="dialog" aria-controls="doll-art" aria-label="Découvrir la surprise de la poupée" title="Une petite surprise…"></button>
@@ -229,7 +229,7 @@ $('#gallery-gift').addEventListener('click',event=>{
  galleryDialog.showModal()
 });
 window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===galleryFrame.contentWindow&&event.data?.type==='bega-gallery-close'&&galleryDialog.open)galleryDialog.close()});
-galleryDialog.addEventListener('close',()=>{if(galleryWasPlaying&&ytReady&&ytPlayer){try{ytPlayer.playVideo()}catch{}}galleryWasPlaying=false;$('#gallery-gift').focus({preventScroll:true})});
+galleryDialog.addEventListener('close',()=>{galleryFrame.removeAttribute('src');if(galleryWasPlaying&&ytReady&&ytPlayer){try{ytPlayer.playVideo()}catch{}}galleryWasPlaying=false;$('#gallery-gift').focus({preventScroll:true})});
 $('#dossier-gift').addEventListener('click',event=>{
  if(!pcFullscreen.matches||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
  event.preventDefault()
