@@ -58,7 +58,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ba9b63;outline-offset:3p
 <h1>Galerie d’art</h1><div class="counter" id="counter" aria-live="polite">1 / 8</div>
 </header>
 <section class="museum" id="museum" aria-label="Salle d’exposition">
-<button class="room" id="enlarge" aria-label="Agrandir le tableau"><img id="art-image" src="medias/galerie/ambiances/gris.webp?v=182" alt="Composition grise de Solen, présentée dans un musée de pierre claire" width="1600" height="900" decoding="async" fetchpriority="high"></button>
+<button class="room" id="enlarge" aria-label="Agrandir le tableau"><img id="art-image" src="medias/galerie/ambiances/gris.webp?v=183" alt="Composition grise de Solen, présentée dans un musée de pierre claire, avec la poupée originale de dos" width="1600" height="900" decoding="async" fetchpriority="high"></button>
 <button class="arrow prev" id="prev" aria-label="Œuvre précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
 <button class="arrow next" id="next" aria-label="Œuvre suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
 </section>
@@ -83,14 +83,14 @@ const artworks=[
 const $=id=>document.getElementById(id),img=$('art-image'),nav=$('navigation'),detail=$('detail');
 let index=0,startX=null;
 const author=a=>a.author||'Solen';
-const src=a=>'medias/galerie/'+a.file+'.webp',roomSrc=a=>'medias/galerie/ambiances/'+a.file+'.webp?v=182';
+const src=a=>'medias/galerie/'+a.file+'.webp',roomSrc=a=>'medias/galerie/ambiances/'+a.file+'.webp?v=183';
 for(const [i,a] of artworks.entries()){
  const b=document.createElement('button');b.className='thumbnail';b.type='button';b.setAttribute('aria-label',a.label+' — '+author(a));b.title=a.label;
  const im=new Image();im.src='medias/galerie/vignettes/'+a.file+'.webp';im.alt='';im.loading='lazy';im.decoding='async';b.append(im);b.addEventListener('click',()=>show(i));nav.append(b)
 }
 function show(i){
  index=(i+artworks.length)%artworks.length;const a=artworks[index];
- img.src=roomSrc(a);img.alt=a.label+' de '+author(a)+', '+a.decor;
+ img.src=roomSrc(a);img.alt=a.label+' de '+author(a)+', '+a.decor+(index<6?', avec la poupée originale de dos en observation':'');
  $('wall-label').textContent=a.label;$('author').textContent='Auteur : '+author(a);$('counter').textContent=(index+1)+' / '+artworks.length;
  $('enlarge').setAttribute('aria-label','Agrandir « '+a.label+' » de '+author(a));
  for(const [n,b] of [...nav.children].entries())b.setAttribute('aria-current',String(n===index));
