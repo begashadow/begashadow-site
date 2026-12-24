@@ -7,7 +7,9 @@
   const stage = canvas.closest('main');
   const videoPriority = () => stage.classList.contains('playing');
   // La vidéo garde la priorité : seuls les effets superposés sont allégés.
-  const lightMode = {desktop:1000,portrait:540,fps:12};
+  // Conserver la cadence normale du décor même pendant la lecture,
+  // tout en réduisant la résolution et le coût de rendu des effets.
+  const lightMode = {desktop:1000,portrait:540,fps:25};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let VW = 941, VH = 1670, profile = null;
   const ctx = canvas.getContext('2d', {alpha:true});
