@@ -125,6 +125,19 @@ html:has(#art[open]){overflow:hidden}
 html:has(#doll-art[open]){overflow:hidden}
 /* Priorité au lecteur : conserver les scintillements sans le mélange coûteux. */
 main.playing .garland-light,main.playing .sky-star{mix-blend-mode:normal;will-change:auto}
+
+/* Le même lecteur quitte progressivement le tableau, sans rechargement. */
+#movie-slot{position:absolute;left:4.9%;top:27.1%;width:89.6%;height:26.1%;visibility:hidden;pointer-events:none}
+@media(min-width:820px) and (orientation:landscape){#movie-slot{left:22.61%;top:11.36%;width:52.87%;height:auto;aspect-ratio:16/9}}
+#cinema-shade{position:fixed;inset:0;background:#000;z-index:80;pointer-events:none;opacity:var(--shade,0);transition:opacity 100ms linear}
+html.cinema-mode{overflow:hidden}
+html.cinema-mode .paysage,html.cinema-mode main{overflow:visible}
+html.cinema-mode main{container-type:normal}
+#movie.cinema-frame:not(:fullscreen){position:fixed;top:0;left:0;width:var(--cinema-width);height:var(--cinema-height);aspect-ratio:auto;z-index:100;transform:var(--cinema-transform);transform-origin:0 0;transition:transform 100ms linear;will-change:transform}
+#movie.cinema-frame.instant{transition:none}
+html.cinema-full #nature{display:none}
+html.cinema-full main .garland-light,html.cinema-full main .sky-star,html.cinema-full main i{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#movie.cinema-frame:not(:fullscreen),#cinema-shade{transition:none}}
 </style>
 <body>
 <div id="gate" class="accueil">
@@ -149,13 +162,15 @@ main.playing .garland-light,main.playing .sky-star{mix-blend-mode:normal;will-ch
 <div class="feuilles-raccord desktop-only" aria-hidden="true"></div><div class="toile-grise desktop-only" aria-hidden="true"><span></span></div>
 <canvas id="nature" aria-hidden="true"></canvas>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
-<div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
+<div id="movie-slot" aria-hidden="true"></div>
+<div id="movie" hidden><iframe id="clip-player" title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
 <button id="doll-hotspot" class="hot" aria-haspopup="dialog" aria-controls="doll-art" aria-label="Découvrir la surprise de la poupée" title="Une petite surprise…"></button>
 <button id="brushes" class="hot" aria-haspopup="dialog" aria-label="Ouvrir l’affiche Regard Triptyque" title="Découvrir l’affiche"></button><div id="fire-zone"><button id="fire-toggle" aria-pressed="false" aria-label="Activer le bruit du feu" title="Activer le bruit du feu"></button><span id="fire-status" role="status" aria-live="polite"></span></div>
 <button class="hot gift-letter portrait-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 <button class="hot gift-letter desktop-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 </main></div>
 </div>
+<div id="cinema-shade" hidden aria-hidden="true"></div>
 <dialog id="art" aria-label="Affiche Regard Triptyque"><button aria-label="Fermer l’affiche">×</button><img loading="lazy" src="medias/Regard_Triptyque_cove.png" alt="Regard Triptyque de Béga, un couple danse devant le Piton de la Fournaise, entre le dragon et le tigre."></dialog>
 <dialog id="doll-art" aria-label="La poupée aux couleurs des Girondins de Bordeaux"><button type="button" aria-label="Fermer la surprise">×</button><img loading="lazy" width="1065" height="1476" src="medias/poupee-bordeaux.webp" alt="La peinture de la poupée souriante en maillot des Girondins de Bordeaux, bleu marine, rose et blanc, avec ses quatre fleurs."></dialog>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
@@ -253,20 +268,111 @@ document.addEventListener('visibilitychange',()=>{
  else ac.resume().catch(()=>{})
 })
 const wide=matchMedia('(min-width:820px) and (orientation:landscape)')
-const play=$('#film'), frame=$('#movie iframe')
+const play=$('#film'),slot=$('#movie-slot'),shade=$('#cinema-shade'),root=document.documentElement
+let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry=''
+const cinemaStart=255,cinemaFull=263,cinemaEnd=291,videoRatio=16/9
+function cinemaProgress(seconds){
+ if(!Number.isFinite(seconds)||seconds<cinemaStart||seconds>=cinemaEnd)return 0
+ return Math.min(1,(seconds-cinemaStart)/(cinemaFull-cinemaStart))
+}
+function contained(rect){
+ const width=Math.min(rect.width,rect.height*videoRatio),height=width/videoRatio
+ return {left:rect.left+(rect.width-width)/2,top:rect.top+(rect.height-height)/2,width,height}
+}
+function cinemaGeometry(progress,anchor,viewport){
+ const a=contained(anchor),b=contained(viewport),lerp=(x,y)=>x+(y-x)*progress
+ return {width:b.width,height:b.height,x:lerp(a.left,b.left),y:lerp(a.top,b.top),scale:lerp(a.width,b.width)/b.width}
+}
+function resetCinema(){
+ if(!root.classList.contains('cinema-mode'))return
+ root.classList.remove('cinema-mode','cinema-full')
+ movie.classList.remove('cinema-frame','instant')
+ shade.hidden=true
+ movie.style.removeProperty('--cinema-width');movie.style.removeProperty('--cinema-height');movie.style.removeProperty('--cinema-transform')
+ shade.style.removeProperty('--shade');lastGeometry=''
+}
+function renderCinema(seconds,instant=false){
+ const p=cinemaProgress(seconds)
+ if(!p||movie.hidden){resetCinema();return}
+ const a=slot.getBoundingClientRect(),v={left:0,top:0,width:window.innerWidth,height:window.innerHeight}
+ if(!a.width||!a.height||!v.width||!v.height)return
+ const g=cinemaGeometry(p,a,v)
+ const key=[p,g.width,g.height,g.x,g.y,g.scale,instant].join('|')
+ if(lastGeometry===key)return
+ lastGeometry=key
+ const entering=!root.classList.contains('cinema-mode')
+ root.classList.add('cinema-mode')
+ root.classList.toggle('cinema-full',p===1)
+ movie.classList.toggle('instant',instant||entering)
+ movie.style.setProperty('--cinema-width',g.width+'px')
+ movie.style.setProperty('--cinema-height',g.height+'px')
+ movie.style.setProperty('--cinema-transform','translate3d('+g.x+'px,'+g.y+'px,0) scale('+g.scale+')')
+ movie.classList.add('cinema-frame')
+ shade.hidden=false;shade.style.setProperty('--shade',String(p))
+}
+// La lecture est synchronisée exclusivement avec la position YouTube, jamais avec un chronomètre.
+function syncCinema(forceInstant=false){
+ if(!ytReady||!ytPlayer||movie.hidden)return
+ try{
+  const time=ytPlayer.getCurrentTime(),state=ytPlayer.getPlayerState()
+  if(state===0){resetCinema();stage.classList.remove('playing');lastPosition=null;return}
+  const seek=lastPosition!==null&&Math.abs(time-lastPosition)>1
+  renderCinema(time,forceInstant||state!==1||seek)
+  lastPosition=time
+ }catch{}
+}
+function attachPlayer(){
+ if(movie.hidden||ytPlayer||!frame.getAttribute('src')||!window.YT||!YT.Player)return
+ const token=session
+ try{
+  ytPlayer=new YT.Player(frame,{events:{
+   onReady(event){if(token!==session)return;ytReady=true;ytPlayer=event.target;syncCinema(true)},
+   onStateChange(event){
+    if(token!==session)return
+    if(event.data===0){resetCinema();stage.classList.remove('playing');lastPosition=null}
+    else if(event.data===1){stage.classList.add('playing');syncCinema(true)}
+    else syncCinema(true)
+   },
+   onError(){if(token===session)resetCinema()}
+  }})
+ }catch{ytPlayer=null;ytReady=false}
+}
+function loadYTAPI(){
+ if(window.YT&&YT.Player){attachPlayer();return}
+ if(document.getElementById('bega-youtube-api'))return
+ const api=document.createElement('script');api.id='bega-youtube-api';api.src='https://www.youtube.com/iframe_api';api.async=true
+ api.onerror=()=>{api.remove()}
+ document.head.append(api)
+}
+window.onYouTubeIframeAPIReady=attachPlayer
+function enterPageFullscreen(){
+ const el=document.documentElement
+ if(document.fullscreenElement||document.webkitFullscreenElement)return
+ try{
+  const request=el.requestFullscreen||el.webkitRequestFullscreen
+  if(request){const pending=request.call(el);if(pending&&pending.catch)pending.catch(()=>{})}
+ }catch{}
+}
 function startClip(){
  if(!movie.hidden)return
+ session++;lastPosition=null
  play.hidden=true
  stage.classList.add('playing')
  movie.hidden=false
- frame.src='https://www.youtube-nocookie.com/embed/8cltrvKZKRU?autoplay=1&playsinline=1&rel=0&hl=fr&cc_lang_pref=fr&cc_load_policy=0'
+ frame.src='https://www.youtube-nocookie.com/embed/8cltrvKZKRU?autoplay=1&playsinline=1&rel=0&hl=fr&cc_lang_pref=fr&cc_load_policy=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)
+ loadYTAPI();attachPlayer()
+ clearInterval(ytTimer);ytTimer=setInterval(()=>syncCinema(),100)
  if(wide.matches)return
  if(matchMedia('(orientation:landscape) and (max-height:550px)').matches) movie.scrollIntoView({block:'start'})
  else movie.scrollIntoView({block:'nearest'})
 }
 play.onclick=startClip
 function stopClip(){
- frame.removeAttribute('src')
+ session++;clearInterval(ytTimer);ytTimer=0;resetCinema();lastPosition=null
+ const replacement=frame.cloneNode(false);replacement.removeAttribute('src')
+ try{if(ytPlayer)ytPlayer.destroy()}catch{}
+ frame.remove()
+ movie.append(replacement);frame=replacement;ytPlayer=null;ytReady=false
  stage.classList.remove('playing')
  movie.hidden=true
  play.hidden=false
@@ -274,11 +380,14 @@ function stopClip(){
 }
 let lastWidth=innerWidth,resizeTimer
 window.addEventListener('resize',()=>{
+ syncCinema(true)
  if(innerWidth===lastWidth)return
  lastWidth=innerWidth
  clearTimeout(resizeTimer)
- resizeTimer=setTimeout(()=>{if(!movie.hidden&&!wide.matches)movie.scrollIntoView({block:'center'})},200)
+ resizeTimer=setTimeout(()=>{if(!movie.hidden&&!wide.matches&&!root.classList.contains('cinema-mode'))movie.scrollIntoView({block:'center'})},200)
 })
+document.addEventListener('fullscreenchange',()=>syncCinema(true))
+document.addEventListener('webkitfullscreenchange',()=>syncCinema(true))
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!art.open&&!dollArt.open&&!letter.open&&!movie.hidden)stopClip()})
 const form=document.querySelector('#riddle'),answer=document.querySelector('#answer')
 function leverRideau(){
@@ -381,6 +490,7 @@ form.addEventListener('submit',event=>{
   answer.select()
   return
  }
+ enterPageFullscreen()
  document.querySelector('#gate').hidden=true
  document.querySelector('#scene').hidden=false
  document.querySelector('h1').focus({preventScroll:true})
