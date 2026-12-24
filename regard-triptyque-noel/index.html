@@ -144,6 +144,13 @@ main.camera-zoom.camera-returning{transition:transform 1200ms cubic-bezier(.33,.
 html.cinema-full #nature{display:none}
 html.cinema-full main .garland-light,html.cinema-full main .sky-star,html.cinema-full main i{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){main.camera-zoom,#cinema-shade{transition:none!important}}
+/* Commande plein écran discrète, indépendante du mouvement de caméra. */
+#fullscreen-toggle{position:fixed;z-index:110;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid #d5aa634d;border-radius:9px;background:#0a0805c9;color:#ffdfa0;opacity:.62;transition:opacity .2s,background .2s}
+#fullscreen-toggle:hover,#fullscreen-toggle:focus-visible{opacity:1;background:#130b04e8}
+#fullscreen-toggle svg{width:24px;height:24px;pointer-events:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#fullscreen-toggle .fs-exit,#fullscreen-toggle[aria-pressed="true"] .fs-enter{display:none}
+#fullscreen-toggle[aria-pressed="true"] .fs-exit{display:block}
+@media(pointer:coarse){#fullscreen-toggle{opacity:.78}}
 </style>
 <body>
 <div id="gate" class="accueil">
@@ -177,6 +184,7 @@ html.cinema-full main .garland-light,html.cinema-full main .sky-star,html.cinema
 </main></div>
 </div>
 <div id="cinema-shade" hidden aria-hidden="true"><span class="matte-top"></span><span class="matte-bottom"></span><span class="matte-left"></span><span class="matte-right"></span></div>
+<button id="fullscreen-toggle" type="button" aria-label="Passer en plein écran" title="Plein écran" aria-pressed="false" hidden><svg class="fs-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><svg class="fs-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h5V3M21 8h-5V3M16 21v-5h5M8 21v-5H3"/></svg></button>
 <dialog id="art" aria-label="Affiche Regard Triptyque"><button aria-label="Fermer l’affiche">×</button><img loading="lazy" src="medias/Regard_Triptyque_cove.png" alt="Regard Triptyque de Béga, un couple danse devant le Piton de la Fournaise, entre le dragon et le tigre."></dialog>
 <dialog id="doll-art" aria-label="La poupée aux couleurs des Girondins de Bordeaux"><button type="button" aria-label="Fermer la surprise">×</button><img loading="lazy" width="1065" height="1476" src="medias/poupee-bordeaux.webp" alt="La peinture de la poupée souriante en maillot des Girondins de Bordeaux, bleu marine, rose et blanc, avec ses quatre fleurs."></dialog>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
@@ -399,6 +407,30 @@ function enterPageFullscreen(){
   if(request){const pending=request.call(el);if(pending&&pending.catch)pending.catch(()=>{})}
  }catch{}
 }
+const fullscreenToggle=$('#fullscreen-toggle')
+function fullscreenActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function updateFullscreenToggle(){
+ const supported=!!((root.requestFullscreen&&document.fullscreenEnabled!==false)||(root.webkitRequestFullscreen&&document.webkitFullscreenEnabled!==false))
+ fullscreenToggle.hidden=$('#scene').hidden||!supported
+ const active=fullscreenActive()
+ fullscreenToggle.setAttribute('aria-pressed',String(active))
+ const label=active?'Quitter le plein écran':'Passer en plein écran'
+ fullscreenToggle.setAttribute('aria-label',label);fullscreenToggle.title=label
+}
+fullscreenToggle.onclick=()=>{
+ if(fullscreenActive()){
+  try{const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit){const pending=exit.call(document);if(pending&&pending.catch)pending.catch(()=>{})}}catch{}
+ }else{
+  // Si la vidéo est déjà terminée, honorer le nouveau choix manuel sans ressortir immédiatement.
+  if(ytReady&&ytPlayer){try{if(ytPlayer.getPlayerState()===0||ytPlayer.getCurrentTime()>=cinemaEnd)endExitRequested=true}catch{}}
+  enterPageFullscreen()
+ }
+ updateFullscreenToggle()
+}
+document.addEventListener('fullscreenchange',updateFullscreenToggle)
+document.addEventListener('webkitfullscreenchange',updateFullscreenToggle)
+document.addEventListener('fullscreenerror',updateFullscreenToggle)
+updateFullscreenToggle()
 function startClip(){
  if(!movie.hidden)return
  session++;lastPosition=null;endExitRequested=false
@@ -539,6 +571,7 @@ form.addEventListener('submit',event=>{
  enterPageFullscreen()
  document.querySelector('#gate').hidden=true
  document.querySelector('#scene').hidden=false
+ updateFullscreenToggle()
  document.querySelector('h1').focus({preventScroll:true})
  window.scrollTo(0,0)
  startClip()
