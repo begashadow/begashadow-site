@@ -290,7 +290,7 @@ document.addEventListener('visibilitychange',()=>{
 const wide=matchMedia('(min-width:820px) and (orientation:landscape)')
 const pcFullscreen=matchMedia('(min-width:820px) and (orientation:landscape) and (hover:hover) and (pointer:fine)')
 const play=$('#film'),slot=$('#movie-slot'),shade=$('#cinema-shade'),root=document.documentElement,paysage=$('.paysage')
-let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry='',returnTimer=0,returning=false,endExitRequested=false,clipFinished=false
+let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry='',returnTimer=0,returning=false,endExitRequested=false
 const cinemaStart=259,cinemaFull=263,cinemaEnd=291,videoRatio=16/9
 function cinemaProgress(seconds){
  if(!Number.isFinite(seconds)||seconds<cinemaStart||seconds>=cinemaEnd)return 0
@@ -331,7 +331,6 @@ function exitFullscreenAtEnd(){
  try{const pending=exit.call(document);if(pending&&pending.catch)pending.catch(()=>{})}catch{}
 }
 function finishCinema(){
- setClipFinished(true)
  if(returning)return
  if(!root.classList.contains('cinema-mode')){exitFullscreenAtEnd();return}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){resetCinema();exitFullscreenAtEnd();return}
@@ -378,7 +377,6 @@ function syncCinema(forceInstant=false){
   if(state===0){finishCinema();stage.classList.remove('playing');lastPosition=null;return}
   if(time>=cinemaEnd){finishCinema();lastPosition=time;return}
   endExitRequested=false
-  setClipFinished(false)
   const seek=lastPosition!==null&&Math.abs(time-lastPosition)>1
   renderCinema(time,forceInstant||state!==1||seek)
   lastPosition=time
@@ -418,8 +416,7 @@ function enterPageFullscreen(){
  }catch{}
 }
 const fullscreenToggle=$('#fullscreen-toggle'),replayToggle=$('#replay-toggle')
-function updateReplayToggle(){replayToggle.hidden=$('#scene').hidden||!pcFullscreen.matches||!clipFinished}
-function setClipFinished(value){if(clipFinished===value)return;clipFinished=value;updateReplayToggle()}
+function updateReplayToggle(){replayToggle.hidden=$('#scene').hidden||!pcFullscreen.matches}
 function fullscreenActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function updateFullscreenToggle(){
  updateReplayToggle()
@@ -448,7 +445,7 @@ pcFullscreen.addEventListener('change',updateFullscreenToggle)
 updateFullscreenToggle()
 function startClip(){
  if(!movie.hidden)return
- session++;lastPosition=null;endExitRequested=false;setClipFinished(false)
+ session++;lastPosition=null;endExitRequested=false
  play.hidden=true
  stage.classList.add('playing')
  movie.hidden=false
@@ -461,7 +458,7 @@ function startClip(){
 }
 play.onclick=startClip
 function stopClip({restoreFocus=true}={}){
- session++;clearInterval(ytTimer);ytTimer=0;resetCinema();lastPosition=null;setClipFinished(false)
+ session++;clearInterval(ytTimer);ytTimer=0;resetCinema();lastPosition=null
  const replacement=frame.cloneNode(false);replacement.removeAttribute('src')
  try{if(ytPlayer)ytPlayer.destroy()}catch{}
  frame.remove()
@@ -472,9 +469,10 @@ function stopClip({restoreFocus=true}={}){
  if(restoreFocus)play.focus({preventScroll:true})
 }
 replayToggle.onclick=()=>{
- if(!pcFullscreen.matches||!clipFinished||returning||root.classList.contains('cinema-mode'))return
+ if(!pcFullscreen.matches||$('#scene').hidden||returning||root.classList.contains('cinema-mode'))return
  // Une nouvelle session du lecteur évite que l'état ENDED précédent ne ferme le plein écran.
- stopClip({restoreFocus:false});enterPageFullscreen();startClip()
+ if(!movie.hidden)stopClip({restoreFocus:false})
+ enterPageFullscreen();startClip()
 }
 let lastWidth=innerWidth,resizeTimer
 window.addEventListener('resize',()=>{
