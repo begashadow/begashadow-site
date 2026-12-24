@@ -126,18 +126,24 @@ html:has(#doll-art[open]){overflow:hidden}
 /* Priorité au lecteur : conserver les scintillements sans le mélange coûteux. */
 main.playing .garland-light,main.playing .sky-star{mix-blend-mode:normal;will-change:auto}
 
-/* Le même lecteur quitte progressivement le tableau, sans rechargement. */
+/* Zoom de caméra sur tout le décor : la vidéo ne quitte jamais son cadre. */
 #movie-slot{position:absolute;left:4.9%;top:27.1%;width:89.6%;height:26.1%;visibility:hidden;pointer-events:none}
 @media(min-width:820px) and (orientation:landscape){#movie-slot{left:22.61%;top:11.36%;width:52.87%;height:auto;aspect-ratio:16/9}}
-#cinema-shade{position:fixed;inset:0;background:#000;z-index:80;pointer-events:none;opacity:var(--shade,0);transition:opacity 100ms linear}
+#cinema-shade{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:var(--shade,0);transition:opacity 100ms linear}
+#cinema-shade span{position:absolute;background:#000;pointer-events:none}
+#cinema-shade .matte-top{left:0;right:0;top:0;height:var(--matte-top,0px)}
+#cinema-shade .matte-bottom{left:0;right:0;bottom:0;height:calc(100% - var(--matte-bottom,100%))}
+#cinema-shade .matte-left{top:0;bottom:0;left:0;width:var(--matte-left,0px)}
+#cinema-shade .matte-right{top:0;bottom:0;right:0;width:calc(100% - var(--matte-right,100%))}
 html.cinema-mode{overflow:hidden}
 html.cinema-mode .paysage,html.cinema-mode main{overflow:visible}
-html.cinema-mode main{container-type:normal}
-#movie.cinema-frame:not(:fullscreen){position:fixed;top:0;left:0;width:var(--cinema-width);height:var(--cinema-height);aspect-ratio:auto;z-index:100;transform:var(--cinema-transform);transform-origin:0 0;transition:transform 100ms linear;will-change:transform}
-#movie.cinema-frame.instant{transition:none}
+main.camera-zoom{transform:var(--camera-transform);transform-origin:0 0;transition:transform 100ms linear;will-change:transform}
+main.camera-zoom.camera-instant{transition:none}
+main.camera-zoom.camera-returning{transition:transform 1200ms cubic-bezier(.33,.05,.22,1)}
+#cinema-shade.camera-returning{transition:opacity 1200ms ease-out}
 html.cinema-full #nature{display:none}
 html.cinema-full main .garland-light,html.cinema-full main .sky-star,html.cinema-full main i{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){#movie.cinema-frame:not(:fullscreen),#cinema-shade{transition:none}}
+@media(prefers-reduced-motion:reduce){main.camera-zoom,#cinema-shade{transition:none!important}}
 </style>
 <body>
 <div id="gate" class="accueil">
@@ -170,7 +176,7 @@ html.cinema-full main .garland-light,html.cinema-full main .sky-star,html.cinema
 <button class="hot gift-letter desktop-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 </main></div>
 </div>
-<div id="cinema-shade" hidden aria-hidden="true"></div>
+<div id="cinema-shade" hidden aria-hidden="true"><span class="matte-top"></span><span class="matte-bottom"></span><span class="matte-left"></span><span class="matte-right"></span></div>
 <dialog id="art" aria-label="Affiche Regard Triptyque"><button aria-label="Fermer l’affiche">×</button><img loading="lazy" src="medias/Regard_Triptyque_cove.png" alt="Regard Triptyque de Béga, un couple danse devant le Piton de la Fournaise, entre le dragon et le tigre."></dialog>
 <dialog id="doll-art" aria-label="La poupée aux couleurs des Girondins de Bordeaux"><button type="button" aria-label="Fermer la surprise">×</button><img loading="lazy" width="1065" height="1476" src="medias/poupee-bordeaux.webp" alt="La peinture de la poupée souriante en maillot des Girondins de Bordeaux, bleu marine, rose et blanc, avec ses quatre fleurs."></dialog>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
@@ -268,8 +274,8 @@ document.addEventListener('visibilitychange',()=>{
  else ac.resume().catch(()=>{})
 })
 const wide=matchMedia('(min-width:820px) and (orientation:landscape)')
-const play=$('#film'),slot=$('#movie-slot'),shade=$('#cinema-shade'),root=document.documentElement
-let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry=''
+const play=$('#film'),slot=$('#movie-slot'),shade=$('#cinema-shade'),root=document.documentElement,paysage=$('.paysage')
+let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry='',returnTimer=0,returning=false
 const cinemaStart=259,cinemaFull=263,cinemaEnd=291,videoRatio=16/9
 function cinemaProgress(seconds){
  if(!Number.isFinite(seconds)||seconds<cinemaStart||seconds>=cinemaEnd)return 0
@@ -279,43 +285,72 @@ function contained(rect){
  const width=Math.min(rect.width,rect.height*videoRatio),height=width/videoRatio
  return {left:rect.left+(rect.width-width)/2,top:rect.top+(rect.height-height)/2,width,height}
 }
-function cinemaGeometry(progress,anchor,viewport){
+function cinemaGeometry(progress,anchor,viewport,base){
  const a=contained(anchor),b=contained(viewport),lerp=(x,y)=>x+(y-x)*progress
- return {width:b.width,height:b.height,x:lerp(a.left,b.left),y:lerp(a.top,b.top),scale:lerp(a.width,b.width)/b.width}
+ const wholeScale=lerp(1,b.width/a.width),x=lerp(a.left,b.left),y=lerp(a.top,b.top)
+ // Transformer la scène entière, de façon à garder le cadre et la vidéo solidaires.
+ return {scale:wholeScale,dx:x-base.left-wholeScale*(a.left-base.left),dy:y-base.top-wholeScale*(a.top-base.top),
+  left:x,top:y,right:x+a.width*wholeScale,bottom:y+a.height*wholeScale}
+}
+function cancelReturn(){
+ if(returnTimer)clearTimeout(returnTimer)
+ returnTimer=0;returning=false;stage.classList.remove('camera-returning');shade.classList.remove('camera-returning')
 }
 function resetCinema(){
- if(!root.classList.contains('cinema-mode'))return
+ if(!root.classList.contains('cinema-mode')&&!returning)return
+ cancelReturn()
  root.classList.remove('cinema-mode','cinema-full')
- movie.classList.remove('cinema-frame','instant')
+ stage.classList.remove('camera-zoom','camera-instant')
+ stage.style.removeProperty('--camera-transform')
  shade.hidden=true
- movie.style.removeProperty('--cinema-width');movie.style.removeProperty('--cinema-height');movie.style.removeProperty('--cinema-transform')
- shade.style.removeProperty('--shade');lastGeometry=''
+ for(const name of ['--shade','--matte-top','--matte-bottom','--matte-left','--matte-right'])shade.style.removeProperty(name)
+ lastGeometry=''
+}
+function finishCinema(){
+ if(returning||!root.classList.contains('cinema-mode'))return
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){resetCinema();return}
+ returning=true
+ root.classList.remove('cinema-full')
+ stage.classList.remove('camera-instant')
+ stage.classList.add('camera-returning');shade.classList.add('camera-returning')
+ stage.style.setProperty('--camera-transform','translate3d(0,0,0) scale(1)')
+ shade.style.setProperty('--shade','0')
+ returnTimer=setTimeout(resetCinema,1230)
 }
 function renderCinema(seconds,instant=false){
  const p=cinemaProgress(seconds)
  if(!p||movie.hidden){resetCinema();return}
- const a=slot.getBoundingClientRect(),v={left:0,top:0,width:window.innerWidth,height:window.innerHeight}
+ if(returning){cancelReturn();lastGeometry=''}
+ // La boîte de paysage et les offsets restent non transformés, même pendant le zoom.
+ const base=paysage.getBoundingClientRect(),a={left:base.left+slot.offsetLeft,top:base.top+slot.offsetTop,width:slot.offsetWidth,height:slot.offsetHeight}
+ const v={left:0,top:0,width:window.innerWidth,height:window.innerHeight}
  if(!a.width||!a.height||!v.width||!v.height)return
- const g=cinemaGeometry(p,a,v)
- const key=[p,g.width,g.height,g.x,g.y,g.scale,instant].join('|')
+ const g=cinemaGeometry(p,a,v,base)
+ const key=[p,g.dx,g.dy,g.scale,g.left,g.top,g.right,g.bottom,instant].join('|')
  if(lastGeometry===key)return
  lastGeometry=key
  const entering=!root.classList.contains('cinema-mode')
  root.classList.add('cinema-mode')
  root.classList.toggle('cinema-full',p===1)
- movie.classList.toggle('instant',instant||entering)
- movie.style.setProperty('--cinema-width',g.width+'px')
- movie.style.setProperty('--cinema-height',g.height+'px')
- movie.style.setProperty('--cinema-transform','translate3d('+g.x+'px,'+g.y+'px,0) scale('+g.scale+')')
- movie.classList.add('cinema-frame')
- shade.hidden=false;shade.style.setProperty('--shade',String(p))
+ stage.classList.toggle('camera-instant',instant||entering)
+ stage.classList.add('camera-zoom')
+ stage.style.setProperty('--camera-transform','translate3d('+g.dx+'px,'+g.dy+'px,0) scale('+g.scale+')')
+ // Aucune déformation ni recadrage de la vidéo : masquer seulement les bandes hors image à la fin.
+ const clamp=(n,max)=>Math.max(0,Math.min(max,n))
+ shade.hidden=false
+ shade.style.setProperty('--matte-left',clamp(g.left,v.width)+'px')
+ shade.style.setProperty('--matte-right',clamp(g.right,v.width)+'px')
+ shade.style.setProperty('--matte-top',clamp(g.top,v.height)+'px')
+ shade.style.setProperty('--matte-bottom',clamp(g.bottom,v.height)+'px')
+ shade.style.setProperty('--shade',String(Math.max(0,(p-.75)/.25)))
 }
 // La lecture est synchronisée exclusivement avec la position YouTube, jamais avec un chronomètre.
 function syncCinema(forceInstant=false){
  if(!ytReady||!ytPlayer||movie.hidden)return
  try{
   const time=ytPlayer.getCurrentTime(),state=ytPlayer.getPlayerState()
-  if(state===0){resetCinema();stage.classList.remove('playing');lastPosition=null;return}
+  if(state===0){finishCinema();stage.classList.remove('playing');lastPosition=null;return}
+  if(time>=cinemaEnd){finishCinema();lastPosition=time;return}
   const seek=lastPosition!==null&&Math.abs(time-lastPosition)>1
   renderCinema(time,forceInstant||state!==1||seek)
   lastPosition=time
@@ -329,7 +364,7 @@ function attachPlayer(){
    onReady(event){if(token!==session)return;ytReady=true;ytPlayer=event.target;syncCinema(true)},
    onStateChange(event){
     if(token!==session)return
-    if(event.data===0){resetCinema();stage.classList.remove('playing');lastPosition=null}
+    if(event.data===0){finishCinema();stage.classList.remove('playing');lastPosition=null}
     else if(event.data===1){stage.classList.add('playing');syncCinema(true)}
     else syncCinema(true)
    },
