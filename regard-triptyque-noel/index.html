@@ -115,6 +115,14 @@ main{margin-top:0}
 #art img{display:block;width:auto;height:auto;max-width:96vw;max-height:94vh;max-height:94dvh;object-fit:contain}
 #art button{position:absolute;top:6px;right:6px;padding:0;width:44px;height:44px;background:#100b05e6;color:#ffdea2;font:30px/1 sans-serif}
 html:has(#art[open]){overflow:hidden}
+/* Surprise : la poupée originale reste dans le décor. */
+#doll-hotspot{z-index:5;left:14.7%;top:79.1%;width:15.5%;height:12.7%;padding:0;clip-path:polygon(19% 18%,25% 9%,36% 2%,50% 0,64% 2%,77% 10%,83% 19%,94% 22%,100% 31%,98% 40%,89% 45%,78% 43%,70% 49%,80% 60%,87% 76%,83% 88%,73% 96%,50% 100%,28% 96%,17% 88%,16% 75%,22% 60%,30% 49%,21% 43%,10% 46%,2% 39%,0 31%,4% 23%)}
+@media(min-width:820px) and (orientation:landscape){#doll-hotspot{left:10.8%;top:76.5%;width:8.2%;height:20.7%}}
+#doll-art{position:fixed;inset:0;margin:auto;padding:0;width:fit-content;max-width:98vw;max-height:98dvh;overflow:hidden;background:#080503;border:1px solid #ad803e}
+#doll-art::backdrop{background:#010309ef}
+#doll-art img{display:block;width:auto;height:auto;max-width:96vw;max-height:94vh;max-height:94dvh;object-fit:contain;cursor:pointer}
+#doll-art button{position:absolute;z-index:1;top:6px;right:6px;padding:0;width:44px;height:44px;background:#100b05e6;color:#ffdea2;font:30px/1 sans-serif}
+html:has(#doll-art[open]){overflow:hidden}
 </style>
 <body>
 <div id="gate" class="accueil">
@@ -140,12 +148,14 @@ html:has(#art[open]){overflow:hidden}
 <canvas id="nature" aria-hidden="true"></canvas>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
 <div id="movie" hidden><iframe title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
+<button id="doll-hotspot" class="hot" aria-haspopup="dialog" aria-controls="doll-art" aria-label="Découvrir la surprise de la poupée" title="Une petite surprise…"></button>
 <button id="brushes" class="hot" aria-haspopup="dialog" aria-label="Ouvrir l’affiche Regard Triptyque" title="Découvrir l’affiche"></button><div id="fire-zone"><button id="fire-toggle" aria-pressed="false" aria-label="Activer le bruit du feu" title="Activer le bruit du feu"></button><span id="fire-status" role="status" aria-live="polite"></span></div>
 <button class="hot gift-letter portrait-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 <button class="hot gift-letter desktop-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 </main></div>
 </div>
 <dialog id="art" aria-label="Affiche Regard Triptyque"><button aria-label="Fermer l’affiche">×</button><img loading="lazy" src="medias/Regard_Triptyque_cove.png" alt="Regard Triptyque de Béga, un couple danse devant le Piton de la Fournaise, entre le dragon et le tigre."></dialog>
+<dialog id="doll-art" aria-label="La poupée aux couleurs des Girondins de Bordeaux"><button type="button" aria-label="Fermer la surprise">×</button><img loading="lazy" width="1065" height="1476" src="medias/poupee-bordeaux.webp" alt="La peinture de la poupée souriante en maillot des Girondins de Bordeaux, bleu marine, rose et blanc, avec ses quatre fleurs."></dialog>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 
 <script defer src="medias/nature.js?v=19"></script>
@@ -153,7 +163,9 @@ html:has(#art[open]){overflow:hidden}
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
 letter.querySelector('p').textContent=words
-const art=$('#art')
+const art=$('#art'),dollArt=$('#doll-art')
+$('#doll-hotspot').onclick=()=>{if(!dollArt.open)dollArt.showModal()}
+dollArt.onclick=()=>dollArt.close()
 $('#brushes').onclick=()=>art.showModal()
 art.onclick=e=>{if(e.target===art||e.target.closest('button'))art.close()}
 letter.querySelector('button').onclick=()=>letter.close()
@@ -265,7 +277,7 @@ window.addEventListener('resize',()=>{
  clearTimeout(resizeTimer)
  resizeTimer=setTimeout(()=>{if(!movie.hidden&&!wide.matches)movie.scrollIntoView({block:'center'})},200)
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!art.open&&!letter.open&&!movie.hidden)stopClip()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!art.open&&!dollArt.open&&!letter.open&&!movie.hidden)stopClip()})
 const form=document.querySelector('#riddle'),answer=document.querySelector('#answer')
 function leverRideau(){
  const gate=document.querySelector('#gate'),cloth=document.querySelector('#velours')
