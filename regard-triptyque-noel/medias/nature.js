@@ -4,6 +4,10 @@
   const img = document.getElementById('decor');
   if (!canvas || !img) return;
   const scene = document.getElementById('scene');
+  const stage = canvas.closest('main');
+  const videoPriority = () => stage.classList.contains('playing');
+  // La vidéo garde la priorité : seuls les effets superposés sont allégés.
+  const lightMode = {desktop:1000,portrait:540,fps:12};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let VW = 941, VH = 1670, profile = null;
   const ctx = canvas.getContext('2d', {alpha:true});
@@ -113,20 +117,28 @@
       g.drawImage(stamp,x-w,y-h,2*w,2*h);
     }
   }
-  let texture=img;
-  function resize() {
+  let texture=img, textureSrc='', textureProfile=null;
+  function resize(fast) {
     if (!img.complete || !img.naturalWidth || !canvas.clientWidth) return false;
     const current = img.naturalWidth > img.naturalHeight ? desktop : portrait;
     if(profile!==current){profile=current;VW=current.width;VH=current.height;width=0;height=0;}
-    const w = Math.min(VW, Math.max(320, Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1,1.4))));
+    const cap=fast?(profile===desktop?lightMode.desktop:lightMode.portrait):VW;
+    const ratio=fast?1:Math.min(devicePixelRatio || 1,1.4);
+    const w = Math.min(VW,cap,Math.max(320,Math.round(canvas.clientWidth*ratio)));
     const h = Math.round(w * VH / VW);
-    if (w === width && h === height) return true;
-    texture=img;
-    if(profile===desktop){
-      texture=document.createElement('canvas');
-      texture.width=VW;texture.height=VH;
-      texture.getContext('2d').drawImage(img,0,0,VW,VH);clearSparks(texture.getContext("2d"));
+    const src=img.currentSrc||img.src;
+    const textureChanged=textureSrc!==src||textureProfile!==profile;
+    if(textureChanged){
+      texture=img;
+      if(profile===desktop){
+        texture=document.createElement('canvas');
+        texture.width=VW;texture.height=VH;
+        const g=texture.getContext('2d');
+        g.drawImage(img,0,0,VW,VH);clearSparks(g);
+      }
+      textureSrc=src;textureProfile=profile;
     }
+    if (w === width && h === height) return true;
     width=w;height=h;sx=w/VW;sy=h/VH;
     canvas.width=layer.width=w;
     canvas.height=layer.height=h;
@@ -155,7 +167,16 @@
     lc.drawImage(texture,x*img.naturalWidth/VW,y*img.naturalHeight/VH,w*img.naturalWidth/VW,h*img.naturalHeight/VH,x+dx,y+dy,dw,dh);
   }
   // Original cloud texture moves slowly, softly blended into the mountains.
-  function clouds(t) {
+  // Réutiliser la même brume au lieu de créer plus de cent dégradés par image.
+  let mistSprite;
+  function cloudSprite(){
+    if(mistSprite)return mistSprite;
+    mistSprite=document.createElement('canvas');mistSprite.width=mistSprite.height=64;
+    const g=mistSprite.getContext('2d'),mist=g.createRadialGradient(32,32,0,32,32,32);
+    mist.addColorStop(0,'rgb(189,211,247)');mist.addColorStop(1,'rgba(161,192,241,0)');
+    g.fillStyle=mist;g.fillRect(0,0,64,64);return mistSprite;
+  }
+  function clouds(t,fast) {
     prep();
     const dx=26*Math.sin(t*.105)+7*Math.sin(t*.177);
     const dy=3*Math.sin(t*.19);
@@ -171,12 +192,16 @@
           const a=.42+.17*Math.sin(i*2.35);
           for(let j=0;j<7;j++){
             const px=x+(j-3)*9,py=y+5*Math.sin(i*8+j*4)-3;
-            lc.save();lc.translate(px,py);
-            lc.scale(19+6*Math.cos(i+j),12+6*Math.sin(i*3+j*5));
-            const mist=lc.createRadialGradient(0,0,0,0,0,1);
-            mist.addColorStop(0,'rgba(189,211,247,'+a+')');
-            mist.addColorStop(1,'rgba(161,192,241,0)');
-            lc.fillStyle=mist;lc.fillRect(-1,-1,2,2);lc.restore();
+            const rx=19+6*Math.cos(i+j),ry=12+6*Math.sin(i*3+j*5);
+            if(fast){
+              lc.globalAlpha=a;lc.drawImage(cloudSprite(),px-rx,py-ry,rx*2,ry*2);lc.globalAlpha=1;
+            }else{
+              lc.save();lc.translate(px,py);lc.scale(rx,ry);
+              const mist=lc.createRadialGradient(0,0,0,0,0,1);
+              mist.addColorStop(0,'rgba(189,211,247,'+a+')');
+              mist.addColorStop(1,'rgba(161,192,241,0)');
+              lc.fillStyle=mist;lc.fillRect(-1,-1,2,2);lc.restore();
+            }
           }
         }
         lc.restore();
@@ -192,19 +217,20 @@
     const rnd=n=>{let x=Math.sin(n*17.277+4.29)*43758.54;return x-Math.floor(x);};
     return {phase:rnd(i+1),spread:rnd(i+300),speed:.085+rnd(i+500)*.1,len:6+rnd(i+700)*23,bright:rnd(i+1000)};
   });
-  function water(t) {
+  function water(t,fast) {
     prep();
+    const step=fast?8:4,band=step+1;
     for (const [a,b] of (profile===portrait?[[1035,1282],[1575,1670]]:[[657,859],[857,941]])) {
-      for (let y=a;y<b;y+=4) {
+      for (let y=a;y<b;y+=step) {
         const near=(y-a)/(b-a);
         const dx=(1.6+near*4.1)*Math.sin(y*.109-t*3.2)+1.7*Math.sin(y*.045+t*2.2);
         const dy=(1.2+near*2.7)*Math.sin(y*.094-t*4.8);
-        const from=Math.max(0,Math.min(VH-5,y-dy));
-        lc.drawImage(texture,0,from*img.naturalHeight/VH,img.naturalWidth,Math.min(5,VH-from)*img.naturalHeight/VH,dx,y,VW,5.1);
+        const from=Math.max(0,Math.min(VH-band,y-dy));
+        lc.drawImage(texture,0,from*img.naturalHeight/VH,img.naturalWidth,Math.min(band,VH-from)*img.naturalHeight/VH,dx,y,VW,band+.1);
       }
     }
     // Specular ripples expand and travel from upstream to the foreground.
-    for (let i=0;i<seeds.length;i++) {
+    for (let i=0;i<seeds.length;i+=fast?2:1) {
       const s=seeds[i]; const progress=(s.phase+t*s.speed)%1;
       let y, x, scale, warm;
       if(profile===desktop){
@@ -238,7 +264,7 @@
     if(profile===desktop){
       // Filets de lumière portés par le courant entre les montants.
       for(const [cx,cy,span,depth,amber] of [[624,793,80,54,0],[785,792,71,57,0],[898,796,84,66,1],[1038,796,73,55,1],[1158,766,94,58,0],[972,882,110,58,1]]){
-        for(let i=0;i<29;i++){
+        for(let i=0;i<29;i+=fast?2:1){
           const a=seeds[i],p=(a.phase+t*(.19+.13*a.bright))%1;
           const x=cx+span*(a.spread-.5)+Math.sin(t*2+i)*3+(p-.5)*12;
           const y=cy+depth*p,len=(4+a.len*.38)*(.6+p);
@@ -252,26 +278,29 @@
     }
     composite('water',.95);
   }
-  function fire(t) {
+  function fire(t,fast) {
     prep();
     const [x0,y0,w,y1,gx,gy,radius]=profile.fire;
     if(profile===desktop){
       ctx.drawImage(texture,1310,587,205,197,1310,587,205,197);
       lc.setTransform(1,0,0,1,0,0);
-      for(let row=Math.floor(y0*sy);row<y1*sy;row++){
+      const rowStep=fast?3:1;
+      for(let row=Math.floor(y0*sy);row<y1*sy;row+=rowStep){
         const y=row/sy,k=Math.min(1,Math.max(0,(812-y)/106));
         const dx=k*(5*Math.sin(.041*y+4.5*t)+2*Math.sin(.076*y+6*t));
         const dy=k*(7*Math.sin(4.5*t+.041*y)+2*Math.cos(.076*y+6*t));
-        lc.drawImage(texture,x0,y+dy,w,1/sy,(x0+dx)*sx,row,w*sx,1);
+        const rows=Math.min(rowStep,Math.ceil(y1*sy-row));
+        lc.drawImage(texture,x0,y+dy,w,rows/sy,(x0+dx)*sx,row,w*sx,rows);
       }
 
       lc.setTransform(sx,0,0,sy,0,0);
-    }else for(let y=y0;y<y1;y+=5) {
+    }else for(let y=y0;y<y1;y+=fast?10:5) {
       const top=Math.max(0,(y1-y)/(y1-y0));
       const dx=(1.8+top*8.4)*Math.sin(y*.086+t*7.2)+top*4*Math.sin(y*.043-t*5.1);
       const dy=2.5*Math.sin(y*.073+t*8.5);
-      const from=Math.max(0,Math.min(VH-6,y+dy));
-      lc.drawImage(texture,x0*img.naturalWidth/VW,from*img.naturalHeight/VH,w*img.naturalWidth/VW,6*img.naturalHeight/VH,x0+dx,y,w,6);
+      const band=fast?11:6;
+      const from=Math.max(0,Math.min(VH-band,y+dy));
+      lc.drawImage(texture,x0*img.naturalWidth/VW,from*img.naturalHeight/VH,w*img.naturalWidth/VW,band*img.naturalHeight/VH,x0+dx,y,w,band);
     }
     const glow=lc.createRadialGradient(gx,gy,0,gx,gy,radius);
     glow.addColorStop(0,'rgba(255,211,91,'+(0.03+0.035*(1+Math.sin(t*4.5+.041*760)))+')');
@@ -282,11 +311,12 @@
   function tick(ts) {
     frame=0;
     if (motion.matches || document.hidden || scene.hidden) return;
-    if (ts-last >= 1000/25 && resize()) {
+    const fast=videoPriority();
+    if (ts-last >= 1000/(fast?lightMode.fps:25) && resize(fast)) {
       last=ts;
       ctx.clearRect(0,0,VW,VH);
       const t=ts/1000;
-      clouds(t);water(t);fire(t);
+      clouds(t,fast);water(t,fast);fire(t,fast);
     }
     frame=requestAnimationFrame(tick);
   }

@@ -123,6 +123,8 @@ html:has(#art[open]){overflow:hidden}
 #doll-art img{display:block;width:auto;height:auto;max-width:96vw;max-height:94vh;max-height:94dvh;object-fit:contain;cursor:pointer}
 #doll-art button{position:absolute;z-index:1;top:6px;right:6px;padding:0;width:44px;height:44px;background:#100b05e6;color:#ffdea2;font:30px/1 sans-serif}
 html:has(#doll-art[open]){overflow:hidden}
+/* Priorité au lecteur : conserver les scintillements sans le mélange coûteux. */
+main.playing .garland-light,main.playing .sky-star{mix-blend-mode:normal;will-change:auto}
 </style>
 <body>
 <div id="gate" class="accueil">
@@ -158,7 +160,7 @@ html:has(#doll-art[open]){overflow:hidden}
 <dialog id="doll-art" aria-label="La poupée aux couleurs des Girondins de Bordeaux"><button type="button" aria-label="Fermer la surprise">×</button><img loading="lazy" width="1065" height="1476" src="medias/poupee-bordeaux.webp" alt="La peinture de la poupée souriante en maillot des Girondins de Bordeaux, bleu marine, rose et blanc, avec ses quatre fleurs."></dialog>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 
-<script defer src="medias/nature.js?v=19"></script>
+<script defer src="medias/nature.js?v=20"></script>
 <script>
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
