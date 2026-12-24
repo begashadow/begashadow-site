@@ -78,6 +78,14 @@ main{margin-top:0}
 .gift-letter{z-index:3;clip-path:polygon(0 0,90% 0,100% 12%,100% 36%,74% 41%,73% 74%,20% 75%,20% 100%,0 100%)}
 .gift-letter.portrait-only{left:0;top:74.7%;width:20%;height:14.1%}
 .gift-letter.desktop-only{left:0;top:73.8%;width:11.3%;height:16.5%}
+#dossier-gift{z-index:4;display:block;left:19.65%;top:75.95%;width:13.2%;height:5.55%;clip-path:polygon(0 15%,23% 0,94% 0,100% 9%,100% 85%,67% 97%,36% 99%,36% 70%,0 55%)}
+@media(min-width:820px) and (orientation:landscape){#dossier-gift{left:16.55%;top:75.8%;width:6.55%;height:7.8%}}
+#dossier{position:fixed;inset:0;margin:auto;width:min(96vw,1000px);height:min(94dvh,1150px);padding:9px;background:#080503;border:1px solid #ad803e;overflow:hidden}
+#dossier[open]{display:flex;flex-direction:column;gap:8px}
+#dossier .dossier-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:left}
+#dossier .dossier-toolbar strong{font:17px Georgia;color:#ffdfab;flex:1}
+#dossier iframe{flex:1;min-height:0;background:#fff;width:100%;border:0}
+html:has(#dossier[open]){overflow:hidden}
 @media (min-width:820px) and (orientation:landscape){
  #scene{min-height:100vh;min-height:100svh;display:grid;place-items:center}
  .paysage{width:min(100vw,177.683vh);width:min(100vw,177.683svh);max-width:none;margin:0 auto;box-shadow:none}
@@ -186,6 +194,7 @@ html.cinema-mode #fullscreen-toggle,html.cinema-mode #replay-toggle{display:none
 <button id="brushes" class="hot" aria-haspopup="dialog" aria-label="Ouvrir l’affiche Regard Triptyque" title="Découvrir l’affiche"></button><div id="fire-zone"><button id="fire-toggle" aria-pressed="false" aria-label="Activer le bruit du feu" title="Activer le bruit du feu"></button><span id="fire-status" role="status" aria-live="polite"></span></div>
 <button class="hot gift-letter portrait-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 <button class="hot gift-letter desktop-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
+<a id="dossier-gift" class="hot" href="medias/Regard_Triptyque_Dossier_Depot_2026_copie_consultation.pdf" target="_blank" rel="noopener" aria-label="Découvrir le dossier de protection des paroles" title="Protection des paroles"></a>
 </main></div>
 </div>
 <div id="cinema-shade" hidden aria-hidden="true"><span class="matte-top"></span><span class="matte-bottom"></span><span class="matte-left"></span><span class="matte-right"></span></div>
@@ -194,13 +203,21 @@ html.cinema-mode #fullscreen-toggle,html.cinema-mode #replay-toggle{display:none
 <dialog id="art" aria-label="Affiche Regard Triptyque"><button aria-label="Fermer l’affiche">×</button><img loading="lazy" src="medias/Regard_Triptyque_cove.png" alt="Regard Triptyque de Béga, un couple danse devant le Piton de la Fournaise, entre le dragon et le tigre."></dialog>
 <dialog id="doll-art" aria-label="La poupée aux couleurs des Girondins de Bordeaux"><button type="button" aria-label="Fermer la surprise">×</button><img loading="lazy" width="1065" height="1476" src="medias/poupee-bordeaux.webp" alt="La peinture de la poupée souriante en maillot des Girondins de Bordeaux, bleu marine, rose et blanc, avec ses quatre fleurs."></dialog>
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
+<dialog id="dossier" aria-label="Dossier de dépôt et de preuve d’antériorité - copie de consultation"><div class="dossier-toolbar"><strong>Dossier de dépôt — Regard Triptyque</strong><a href="medias/Regard_Triptyque_Dossier_Depot_2026_copie_consultation.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a><button id="dossier-close" type="button">Fermer</button></div><iframe id="dossier-pdf" title="Copie de consultation du dossier de dépôt de Regard Triptyque"></iframe></dialog>
 
 <script defer src="medias/nature.js?v=21"></script>
 <script>
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
 letter.querySelector('p').textContent=words
-const art=$('#art'),dollArt=$('#doll-art')
+const art=$('#art'),dollArt=$('#doll-art'),dossier=$('#dossier')
+$('#dossier-gift').addEventListener('click',event=>{
+ if(!pcFullscreen.matches||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+ event.preventDefault()
+ if(!dossier.open){const pdfFrame=$('#dossier-pdf');if(!pdfFrame.getAttribute('src'))pdfFrame.src=event.currentTarget.href;dossier.showModal()}
+})
+$('#dossier-close').onclick=()=>dossier.close()
+dossier.addEventListener('click',event=>{if(event.target===dossier)dossier.close()})
 $('#doll-hotspot').onclick=()=>{if(!dollArt.open)dollArt.showModal()}
 dollArt.onclick=()=>dollArt.close()
 $('#brushes').onclick=()=>art.showModal()
@@ -484,7 +501,7 @@ window.addEventListener('resize',()=>{
 })
 document.addEventListener('fullscreenchange',()=>syncCinema(true))
 document.addEventListener('webkitfullscreenchange',()=>syncCinema(true))
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!art.open&&!dollArt.open&&!letter.open&&!movie.hidden)stopClip()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!art.open&&!dollArt.open&&!letter.open&&!dossier.open&&!movie.hidden)stopClip()})
 const form=document.querySelector('#riddle'),answer=document.querySelector('#answer')
 function leverRideau(){
  const gate=document.querySelector('#gate'),cloth=document.querySelector('#velours')
