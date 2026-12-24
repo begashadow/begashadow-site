@@ -86,6 +86,12 @@ main{margin-top:0}
 #dossier .dossier-toolbar strong{font:17px Georgia;color:#ffdfab;flex:1}
 #dossier iframe{flex:1;min-height:0;background:#fff;width:100%;border:0}
 html:has(#dossier[open]){overflow:hidden}
+/* La toile grise devient l'entrée de la galerie, derrière les cadeaux. */
+#gallery-gift{position:absolute;z-index:2;display:block;left:6.1%;top:72.7%;width:21.7%;height:4.05%;clip-path:polygon(0 0,99% 0,100% 95%,0 100%)}
+@media(min-width:820px) and (orientation:landscape){#gallery-gift{left:4.1%;top:61.6%;width:15.85%;height:16.75%;clip-path:polygon(0 10%,92% 0,100% 83%,85% 85%,65% 93%,60% 100%,50% 91%,25% 87%,0 83%)}}
+#gallery-dialog{position:fixed;inset:0;margin:0;border:0;padding:0;background:#f8f7f3;width:100%;max-width:none;height:100dvh;max-height:none;overflow:hidden}
+#gallery-dialog iframe{display:block;width:100%;height:100%;border:0}
+html:has(#gallery-dialog[open]){overflow:hidden}
 @media (min-width:820px) and (orientation:landscape){
  #scene{min-height:100vh;min-height:100svh;display:grid;place-items:center}
  .paysage{width:min(100vw,177.683vh);width:min(100vw,177.683svh);max-width:none;margin:0 auto;box-shadow:none}
@@ -188,6 +194,7 @@ html.cinema-mode #fullscreen-toggle,html.cinema-mode #replay-toggle{display:none
 <div class="feuilles-raccord desktop-only" aria-hidden="true"></div><div class="toile-grise desktop-only" aria-hidden="true"><span></span></div>
 <canvas id="nature" aria-hidden="true"></canvas>
 <button class="hot" id="film" aria-label="Lire Regard Triptyque"><img alt="" src="https://i.ytimg.com/vi/8cltrvKZKRU/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/8cltrvKZKRU/hqdefault.jpg'"></button>
+<a id="gallery-gift" class="hot" href="galerie.html" title="Entrer dans la galerie d’art" aria-label="Entrer dans la galerie d’art"></a>
 <div id="movie-slot" aria-hidden="true"></div>
 <div id="movie" hidden><iframe id="clip-player" title="Regard Triptyque" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
 <button id="doll-hotspot" class="hot" aria-haspopup="dialog" aria-controls="doll-art" aria-label="Découvrir la surprise de la poupée" title="Une petite surprise…"></button>
@@ -205,12 +212,24 @@ html.cinema-mode #fullscreen-toggle,html.cinema-mode #replay-toggle{display:none
 <dialog id="letter"><p></p><button>Fermer</button></dialog>
 <dialog id="dossier" aria-label="Dossier de dépôt et de preuve d’antériorité - copie de consultation"><div class="dossier-toolbar"><strong>Dossier de dépôt — Regard Triptyque</strong><a href="medias/Regard_Triptyque_Dossier_Depot_2026_copie_consultation.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a><button id="dossier-close" type="button">Fermer</button></div><iframe id="dossier-pdf" title="Copie de consultation du dossier de dépôt de Regard Triptyque"></iframe></dialog>
 
+<dialog id="gallery-dialog" aria-label="Galerie d’art"><iframe id="gallery-frame" title="Visite de la galerie d’art"></iframe></dialog>
 <script defer src="medias/nature.js?v=21"></script>
 <script>
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
 letter.querySelector('p').textContent=words
-const art=$('#art'),dollArt=$('#doll-art'),dossier=$('#dossier')
+const art=$('#art'),dollArt=$('#doll-art'),dossier=$('#dossier'),galleryDialog=$('#gallery-dialog'),galleryFrame=$('#gallery-frame');
+let galleryWasPlaying=false;
+$('#gallery-gift').addEventListener('click',event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+ event.preventDefault();if(galleryDialog.open)return
+ galleryWasPlaying=false
+ if(ytReady&&ytPlayer){try{galleryWasPlaying=ytPlayer.getPlayerState()===1;if(galleryWasPlaying)ytPlayer.pauseVideo()}catch{galleryWasPlaying=false}}
+ if(!galleryFrame.getAttribute('src'))galleryFrame.src=event.currentTarget.href
+ galleryDialog.showModal()
+});
+window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===galleryFrame.contentWindow&&event.data?.type==='bega-gallery-close'&&galleryDialog.open)galleryDialog.close()});
+galleryDialog.addEventListener('close',()=>{if(galleryWasPlaying&&ytReady&&ytPlayer){try{ytPlayer.playVideo()}catch{}}galleryWasPlaying=false;$('#gallery-gift').focus({preventScroll:true})});
 $('#dossier-gift').addEventListener('click',event=>{
  if(!pcFullscreen.matches||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
  event.preventDefault()
@@ -520,7 +539,7 @@ window.addEventListener('resize',()=>{
 })
 document.addEventListener('fullscreenchange',()=>syncCinema(true))
 document.addEventListener('webkitfullscreenchange',()=>syncCinema(true))
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!art.open&&!dollArt.open&&!letter.open&&!dossier.open&&!movie.hidden)stopClip()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!art.open&&!dollArt.open&&!letter.open&&!dossier.open&&!galleryDialog.open&&!movie.hidden)stopClip()})
 const form=document.querySelector('#riddle'),answer=document.querySelector('#answer')
 function leverRideau(){
  const gate=document.querySelector('#gate'),cloth=document.querySelector('#velours')
