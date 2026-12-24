@@ -151,6 +151,7 @@ html.cinema-full main .garland-light,html.cinema-full main .sky-star,html.cinema
 #fullscreen-toggle .fs-exit,#fullscreen-toggle[aria-pressed="true"] .fs-enter{display:none}
 #fullscreen-toggle[aria-pressed="true"] .fs-exit{display:block}
 @media(pointer:coarse){#fullscreen-toggle{opacity:.78}}
+@media(max-width:819px),(orientation:portrait),(hover:none),(pointer:coarse){#fullscreen-toggle{display:none!important}}
 </style>
 <body>
 <div id="gate" class="accueil">
@@ -282,6 +283,7 @@ document.addEventListener('visibilitychange',()=>{
  else ac.resume().catch(()=>{})
 })
 const wide=matchMedia('(min-width:820px) and (orientation:landscape)')
+const pcFullscreen=matchMedia('(min-width:820px) and (orientation:landscape) and (hover:hover) and (pointer:fine)')
 const play=$('#film'),slot=$('#movie-slot'),shade=$('#cinema-shade'),root=document.documentElement,paysage=$('.paysage')
 let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry='',returnTimer=0,returning=false,endExitRequested=false
 const cinemaStart=259,cinemaFull=263,cinemaEnd=291,videoRatio=16/9
@@ -315,7 +317,7 @@ function resetCinema(){
  lastGeometry=''
 }
 function exitFullscreenAtEnd(){
- if(endExitRequested)return
+ if(!pcFullscreen.matches||endExitRequested)return
  const active=document.fullscreenElement||document.webkitFullscreenElement
  if(!active)return
  const exit=document.exitFullscreen||document.webkitExitFullscreen
@@ -400,6 +402,7 @@ function loadYTAPI(){
 }
 window.onYouTubeIframeAPIReady=attachPlayer
 function enterPageFullscreen(){
+ if(!pcFullscreen.matches)return
  const el=document.documentElement
  if(document.fullscreenElement||document.webkitFullscreenElement)return
  try{
@@ -411,13 +414,14 @@ const fullscreenToggle=$('#fullscreen-toggle')
 function fullscreenActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function updateFullscreenToggle(){
  const supported=!!((root.requestFullscreen&&document.fullscreenEnabled!==false)||(root.webkitRequestFullscreen&&document.webkitFullscreenEnabled!==false))
- fullscreenToggle.hidden=$('#scene').hidden||!supported
+ fullscreenToggle.hidden=$('#scene').hidden||!pcFullscreen.matches||!supported
  const active=fullscreenActive()
  fullscreenToggle.setAttribute('aria-pressed',String(active))
  const label=active?'Quitter le plein écran':'Passer en plein écran'
  fullscreenToggle.setAttribute('aria-label',label);fullscreenToggle.title=label
 }
 fullscreenToggle.onclick=()=>{
+ if(!pcFullscreen.matches)return
  if(fullscreenActive()){
   try{const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit){const pending=exit.call(document);if(pending&&pending.catch)pending.catch(()=>{})}}catch{}
  }else{
@@ -430,6 +434,7 @@ fullscreenToggle.onclick=()=>{
 document.addEventListener('fullscreenchange',updateFullscreenToggle)
 document.addEventListener('webkitfullscreenchange',updateFullscreenToggle)
 document.addEventListener('fullscreenerror',updateFullscreenToggle)
+pcFullscreen.addEventListener('change',updateFullscreenToggle)
 updateFullscreenToggle()
 function startClip(){
  if(!movie.hidden)return
