@@ -307,7 +307,7 @@ document.addEventListener('visibilitychange',()=>{
 const wide=matchMedia('(min-width:820px) and (orientation:landscape)')
 const pcFullscreen=matchMedia('(min-width:820px) and (orientation:landscape) and (hover:hover) and (pointer:fine)')
 const play=$('#film'),slot=$('#movie-slot'),shade=$('#cinema-shade'),root=document.documentElement,paysage=$('.paysage')
-let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry='',returnTimer=0,returning=false,endExitRequested=false
+let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry='',returnTimer=0,returning=false,endExitRequested=false,replayDeadline=0,replayFallback=false
 const cinemaStart=259,cinemaFull=263,cinemaEnd=291,videoRatio=16/9
 function cinemaProgress(seconds){
  if(!Number.isFinite(seconds)||seconds<cinemaStart||seconds>=cinemaEnd)return 0
@@ -391,6 +391,16 @@ function syncCinema(forceInstant=false){
  if(!ytReady||!ytPlayer||movie.hidden)return
  try{
   const time=ytPlayer.getCurrentTime(),state=ytPlayer.getPlayerState()
+  // Le lecteur peut encore signaler ENDED pendant le retour à zéro : ne pas quitter le plein écran.
+  if(replayDeadline){
+   if(state===1&&time<15){replayDeadline=0;replayFallback=false}
+   else if(performance.now()<replayDeadline)return
+   else if(!replayFallback){
+    replayFallback=true;replayDeadline=performance.now()+7000
+    try{ytPlayer.loadVideoById({videoId:'8cltrvKZKRU',startSeconds:0})}catch{ytPlayer.seekTo(0,true);ytPlayer.playVideo()}
+    return
+   }else{replayDeadline=0;replayFallback=false}
+  }
   if(state===0){finishCinema();stage.classList.remove('playing');lastPosition=null;return}
   if(time>=cinemaEnd){finishCinema();lastPosition=time;return}
   endExitRequested=false
@@ -407,6 +417,7 @@ function attachPlayer(){
    onReady(event){if(token!==session)return;ytReady=true;ytPlayer=event.target;syncCinema(true)},
    onStateChange(event){
     if(token!==session)return
+    if(replayDeadline){syncCinema(true);return}
     if(event.data===0){finishCinema();stage.classList.remove('playing');lastPosition=null}
     else if(event.data===1){stage.classList.add('playing');syncCinema(true)}
     else syncCinema(true)
@@ -462,7 +473,7 @@ pcFullscreen.addEventListener('change',updateFullscreenToggle)
 updateFullscreenToggle()
 function startClip(){
  if(!movie.hidden)return
- session++;lastPosition=null;endExitRequested=false
+ session++;lastPosition=null;endExitRequested=false;replayDeadline=0;replayFallback=false
  play.hidden=true
  stage.classList.add('playing')
  movie.hidden=false
@@ -475,7 +486,7 @@ function startClip(){
 }
 play.onclick=startClip
 function stopClip({restoreFocus=true}={}){
- session++;clearInterval(ytTimer);ytTimer=0;resetCinema();lastPosition=null
+ session++;clearInterval(ytTimer);ytTimer=0;resetCinema();lastPosition=null;replayDeadline=0;replayFallback=false
  const replacement=frame.cloneNode(false);replacement.removeAttribute('src')
  try{if(ytPlayer)ytPlayer.destroy()}catch{}
  frame.remove()
@@ -487,9 +498,17 @@ function stopClip({restoreFocus=true}={}){
 }
 replayToggle.onclick=()=>{
  if(!pcFullscreen.matches||$('#scene').hidden||returning||root.classList.contains('cinema-mode'))return
- // Une nouvelle session du lecteur évite que l'état ENDED précédent ne ferme le plein écran.
+ // Utiliser le lecteur déjà chargé : le clic déclenche la lecture AVANT la demande de plein écran.
+ if(!movie.hidden&&ytReady&&ytPlayer){
+  replayDeadline=performance.now()+5000;replayFallback=false
+  resetCinema();lastPosition=null;endExitRequested=false;stage.classList.add('playing')
+  try{
+   ytPlayer.seekTo(0,true);ytPlayer.playVideo();enterPageFullscreen();return
+  }catch{replayDeadline=0;replayFallback=false}
+ }
+ // Seulement si l'API n'est pas prête, recréer le lecteur et redémarrer.
  if(!movie.hidden)stopClip({restoreFocus:false})
- enterPageFullscreen();startClip()
+ startClip();enterPageFullscreen()
 }
 let lastWidth=innerWidth,resizeTimer
 window.addEventListener('resize',()=>{
