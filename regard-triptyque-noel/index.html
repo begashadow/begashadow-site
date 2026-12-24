@@ -270,7 +270,7 @@ document.addEventListener('visibilitychange',()=>{
 const wide=matchMedia('(min-width:820px) and (orientation:landscape)')
 const play=$('#film'),slot=$('#movie-slot'),shade=$('#cinema-shade'),root=document.documentElement
 let frame=$('#movie iframe'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry=''
-const cinemaStart=255,cinemaFull=263,cinemaEnd=291,videoRatio=16/9
+const cinemaStart=261,cinemaFull=263,cinemaEnd=291,videoRatio=16/9
 function cinemaProgress(seconds){
  if(!Number.isFinite(seconds)||seconds<cinemaStart||seconds>=cinemaEnd)return 0
  return Math.min(1,(seconds-cinemaStart)/(cinemaFull-cinemaStart))
