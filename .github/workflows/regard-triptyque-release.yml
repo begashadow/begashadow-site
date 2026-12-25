@@ -1,0 +1,27 @@
+name: Publication des cadeaux Regard Triptyque
+on:
+  push:
+    branches: [regard-triptyque-release]
+    paths: [.github/workflows/regard-triptyque-release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer uniquement les deux fichiers originaux fournis par BEGA
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 300 --output Clip_Regard_Triptyque.mov "https://drive.usercontent.google.com/download?id=1W91w59fSXbsrkb5nEj7oSJ0iUT5xC4nf&export=download&confirm=t"
+          curl --fail --location --retry 2 --max-time 180 --output Regard_Triptyque.mp3 "https://drive.usercontent.google.com/download?id=1jWaH1uLpWR-8QXWF6Mq7qYB7Hn6s14Gq&export=download&confirm=t"
+          printf "%s\n" "37e17de9fd02177a0d982e0839df948d9a4525763acc2e1b17f42ab464d8bc08  Clip_Regard_Triptyque.mov" "1eb45b60528e5e6928a67ebf38f6bf5f6dd3b526073f4d9904e26726b93e41c8  Regard_Triptyque.mp3" | sha256sum --check
+      - name: Créer la Release avec les fichiers originaux vérifiés
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create regard-triptyque-2026 Clip_Regard_Triptyque.mov Regard_Triptyque.mp3 --repo "${GITHUB_REPOSITORY}" --target Site_v2 --title "Regard Triptyque" --notes "Clip original et version audio – BEGA Shadow Resistance."
