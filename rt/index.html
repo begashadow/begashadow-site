@@ -262,6 +262,33 @@ html:has(#download-card[open]){overflow:hidden}
 </dialog>
 <script defer src="medias/nature.js?v=21"></script>
 <script>
+// Statistiques de fréquentation : événements prédéfinis uniquement, sans réponse saisie ni identifiant de visiteur.
+const begaStatLabels=Object.freeze({
+ visit:'Nouvelle consultation du site',
+ denied:'Tentative de réponse incorrecte',
+ granted:'Accès au cadeau réussi',
+ clip:'Lecture du clip démarrée',
+ gallery:'Galerie consultée',
+ mp3:'Clic sur le téléchargement du MP3',
+ video:'Clic sur le téléchargement de la vidéo'
+});
+const begaStatTimes=Object.create(null);
+let begaDeniedCount=0,begaStatTotal=0;
+function begaStat(event){
+ if(navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'||window.doNotTrack==='1')return;
+ if(!Object.prototype.hasOwnProperty.call(begaStatLabels,event)||begaStatTotal>=15)return;
+ const now=Date.now();
+ if(event==='denied'&&begaDeniedCount>=5)return;
+ if((event==='visit'||event==='granted'||event==='clip')&&begaStatTimes[event])return;
+ if(begaStatTimes[event]&&now-begaStatTimes[event]<1200)return;
+ if(event==='denied')begaDeniedCount++;
+ begaStatTimes[event]=now;begaStatTotal++;
+ const label=begaStatLabels[event];
+ const date=new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short',timeZone:'Indian/Reunion'}).format(new Date(now));
+ const body=new URLSearchParams({subject:'Regard Triptyque — '+label,message:label+'\nDate et heure (La Réunion) : '+date+'\nSite : https://begashadow.com/rt/'});
+ try{fetch('https://formspree.io/f/mzegydwy',{method:'POST',headers:{Accept:'application/json'},body,keepalive:true,credentials:'omit',referrerPolicy:'origin'}).catch(()=>{})}catch{}
+}
+begaStat('visit');
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
 letter.querySelector('p').textContent=words
@@ -275,7 +302,7 @@ for(const item of [
 ]){
  const gift=document.getElementById(item.id);
  gift.addEventListener('click',event=>{
-  if(typeof downloadCard.showModal!=='function'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  if(typeof downloadCard.showModal!=='function'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey){begaStat(item.id==='mp3-gift'?'mp3':'video');return;}
   event.preventDefault();
   if(downloadCard.open)return;
   lastDownloadGift=gift;
@@ -287,11 +314,13 @@ for(const item of [
   downloadCard.showModal();
  });
 }
+for(const link of [downloadAction,downloadAlt])link.addEventListener('click',()=>{if(lastDownloadGift)begaStat(lastDownloadGift.id==='mp3-gift'?'mp3':'video')});
 $('#download-close').addEventListener('click',()=>downloadCard.close());
 downloadCard.addEventListener('click',event=>{if(event.target===downloadCard){const r=downloadCard.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)downloadCard.close()}});
 downloadCard.addEventListener('close',()=>{lastDownloadGift?.focus({preventScroll:true});lastDownloadGift=null});
 let galleryWasPlaying=false;
 $('#gallery-gift').addEventListener('click',event=>{
+ begaStat('gallery');
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
  event.preventDefault();if(galleryDialog.open)return
  galleryWasPlaying=false
@@ -549,7 +578,7 @@ function attachPlayer(){
   loadVideoById:({startSeconds=0}={})=>{media.currentTime=startSeconds;begin()},
   destroy:()=>{media.pause();media.removeAttribute('src');media.load()}};
  ytReady=true;
- media.addEventListener('playing',()=>{if(token!==session)return;err.hidden=true;stage.classList.add('playing');syncCinema(true)});
+ media.addEventListener('playing',()=>{if(token!==session)return;begaStat('clip');err.hidden=true;stage.classList.add('playing');syncCinema(true)});
  for(const event of ['timeupdate','pause','seeking','seeked','loadedmetadata'])media.addEventListener(event,()=>{if(token===session)syncCinema(event!=='timeupdate')});
  media.addEventListener('ended',()=>{if(token!==session)return;finishCinema();stage.classList.remove('playing');lastPosition=null});
  media.addEventListener('error',()=>{if(token!==session)return;resetCinema();err.hidden=false;stage.classList.remove('playing')});
@@ -740,10 +769,12 @@ form.addEventListener('submit',event=>{
  if(form.hidden||form.inert)return
  const value=answer.value.trim().toLowerCase().replace(/^un\s+/,'')
  if(!['sour','souri','sourir','sourire'].includes(value)){
+  begaStat('denied');
   document.querySelector('#hint').textContent='Essaie encore… Pense à ce qui illumine ton visage.'
   answer.select()
   return
  }
+ begaStat('granted');
  enterPageFullscreen()
  document.querySelector('#gate').hidden=true
  document.querySelector('#scene').hidden=false
