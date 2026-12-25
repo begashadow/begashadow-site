@@ -172,6 +172,11 @@ html.mobile-cinema main{container-type:normal;transform:none;will-change:auto;ov
 html.mobile-cinema #movie{position:fixed;z-index:100;left:var(--mobile-x);top:var(--mobile-y);width:var(--mobile-w);height:var(--mobile-h);aspect-ratio:auto;max-width:none;max-height:none;transform:none;transition:left 100ms linear,top 100ms linear,width 100ms linear,height 100ms linear}
 html.mobile-cinema #movie.mobile-instant{transition:none}
 html.mobile-cinema #movie.mobile-returning{transition:left 1200ms cubic-bezier(.33,.05,.22,1),top 1200ms cubic-bezier(.33,.05,.22,1),width 1200ms cubic-bezier(.33,.05,.22,1),height 1200ms cubic-bezier(.33,.05,.22,1)}
+/* Le cadre et le décor suivent le lecteur sans déplacer le contenant du lecteur. */
+html.mobile-cinema main > picture,html.mobile-cinema main > #nature{transform:var(--mobile-frame-transform,translate3d(0,0,0) scale(1));transform-origin:0 0;transition:transform 100ms linear;will-change:transform}
+html.mobile-cinema main.mobile-decor-instant > picture,html.mobile-cinema main.mobile-decor-instant > #nature{transition:none}
+html.mobile-cinema main.mobile-decor-returning > picture,html.mobile-cinema main.mobile-decor-returning > #nature{transition:transform 1200ms cubic-bezier(.33,.05,.22,1)}
+@media(prefers-reduced-motion:reduce){html.mobile-cinema main > picture,html.mobile-cinema main > #nature{transition:none!important}}
 html.mobile-cinema #cinema-shade{background:#000;pointer-events:auto;touch-action:none}
 html.mobile-cinema #cinema-shade span{display:none}
 @media(prefers-reduced-motion:reduce){html.mobile-cinema #movie{transition:none!important}}
@@ -408,6 +413,11 @@ function mobileViewport(){
 function setMobileBox(b){
  for(const [name,value] of [['x',b.left],['y',b.top],['w',b.width],['h',b.height]])movie.style.setProperty('--mobile-'+name,value+'px');
 }
+function setMobileFrame(start,box){
+ const base=stage.getBoundingClientRect(),scale=box.width/start.width;
+ const x=box.left-base.left-scale*(start.left-base.left),y=box.top-base.top-scale*(start.top-base.top);
+ stage.style.setProperty('--mobile-frame-transform','translate3d('+x+'px,'+y+'px,0) scale('+scale+')');
+}
 function renderMobileCinema(progress,instant=false){
  if(returning){cancelReturn();lastGeometry=''}
  const entering=!root.classList.contains('mobile-cinema');
@@ -418,24 +428,25 @@ function renderMobileCinema(progress,instant=false){
  const start=contained(slot.getBoundingClientRect()),end=contained(mobileViewport());
  if(!start.width||!end.width)return;
  const lerp=(a,b)=>a+(b-a)*progress;
- // Interpoler les dimensions du lecteur, sans déplacer ni agrandir tout le décor.
+ // Le lecteur reste indépendant, tandis que le cadre suit exactement le même zoom.
  const box={left:lerp(start.left,end.left),top:lerp(start.top,end.top),width:lerp(start.width,end.width),height:lerp(start.height,end.height)};
  const key=['mobile',box.left,box.top,box.width,box.height,progress,instant].join('|');
  if(lastGeometry===key)return;
  lastGeometry=key;
  movie.classList.toggle('mobile-instant',instant||entering);
- setMobileBox(box);
+ stage.classList.toggle('mobile-decor-instant',instant||entering);
+ setMobileBox(box);setMobileFrame(start,box);
  shade.hidden=false;
- shade.style.setProperty('--shade',String(Math.min(1,progress)));
+ shade.style.setProperty('--shade',String(Math.max(0,Math.min(1,(progress-.45)/.55))));
 }
 function cancelReturn(){
  if(returnTimer)clearTimeout(returnTimer)
- returnTimer=0;returning=false;stage.classList.remove('camera-returning');movie.classList.remove('mobile-returning');shade.classList.remove('camera-returning')
+ returnTimer=0;returning=false;stage.classList.remove('camera-returning','mobile-decor-returning');movie.classList.remove('mobile-returning');shade.classList.remove('camera-returning')
 }
 function resetCinema(){
  if(!root.classList.contains('cinema-mode')&&!returning)return
  cancelReturn()
- root.classList.remove('cinema-mode','cinema-full','mobile-cinema');movie.classList.remove('mobile-instant','mobile-returning');for(const n of ['x','y','w','h'])movie.style.removeProperty('--mobile-'+n)
+ root.classList.remove('cinema-mode','cinema-full','mobile-cinema');stage.classList.remove('mobile-decor-instant','mobile-decor-returning');stage.style.removeProperty('--mobile-frame-transform');movie.classList.remove('mobile-instant','mobile-returning');for(const n of ['x','y','w','h'])movie.style.removeProperty('--mobile-'+n)
  stage.classList.remove('camera-zoom','camera-instant')
  stage.style.removeProperty('--camera-transform')
  shade.hidden=true
@@ -456,7 +467,7 @@ function finishCinema(){
  if(!root.classList.contains('cinema-mode')){exitFullscreenAtEnd();return}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){resetCinema();exitFullscreenAtEnd();return}
  if(root.classList.contains('mobile-cinema')){
-  returning=true;root.classList.remove('cinema-full');movie.classList.remove('mobile-instant');movie.classList.add('mobile-returning');shade.classList.add('camera-returning');setMobileBox(contained(slot.getBoundingClientRect()));shade.style.setProperty('--shade','0');returnTimer=setTimeout(()=>{resetCinema()},1230);return;
+  returning=true;root.classList.remove('cinema-full');movie.classList.remove('mobile-instant');movie.classList.add('mobile-returning');stage.classList.remove('mobile-decor-instant');stage.classList.add('mobile-decor-returning');stage.style.setProperty('--mobile-frame-transform','translate3d(0,0,0) scale(1)');shade.classList.add('camera-returning');setMobileBox(contained(slot.getBoundingClientRect()));shade.style.setProperty('--shade','0');returnTimer=setTimeout(()=>{resetCinema()},1230);return;
  }
  returning=true
  root.classList.remove('cinema-full')
