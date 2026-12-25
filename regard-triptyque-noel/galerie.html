@@ -19,8 +19,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #ba9b63;outline-offset:3p
 .back svg,.arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .header h1{margin:0;font:400 clamp(18px,2.2vw,25px)/1.2 Georgia,serif;letter-spacing:.02em}
 .counter{justify-self:end;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.museum{position:relative;min-width:0;min-height:0;overflow:hidden;background:#211e1b;display:grid;place-items:center}
+.museum{container-type:size;position:relative;min-width:0;min-height:0;overflow:hidden;background:#211e1b;display:grid;place-items:center}
 .room{height:100%;width:100%;display:grid;place-items:center;min-height:0;cursor:zoom-in;overflow:hidden}
+.room-scene{position:relative;display:block;width:min(100cqw,177.77778cqh);aspect-ratio:16/9;container-type:inline-size;flex:none}
+.museum-plaque{position:absolute;left:var(--plaque-x,69.5%);top:var(--plaque-y,58%);width:var(--plaque-w,11.4%);padding:.55cqw .68cqw .52cqw;text-align:left;background:linear-gradient(120deg,#f6f1e7,#e2d9c8);border:1px solid #b5a58d;border-radius:.12cqw;box-shadow:.14cqw .22cqw .32cqw #1d140c69,inset 0 1px 0 #fff9;color:#342a21;font-family:Georgia,serif;line-height:1.18;pointer-events:none}
+.museum-plaque strong{display:block;font-size:1.07cqw;font-weight:600;line-height:1.12}
+.museum-plaque small{display:block;font-family:Arial,sans-serif;font-size:.90cqw;font-weight:400;line-height:1.26;margin-top:.26cqw;color:#51463b}
 .room img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;min-height:0;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);height:48px;width:48px;display:grid;place-items:center;border-radius:50%;background:#faf7eee9;color:#302923;border:1px solid #fff5;box-shadow:0 3px 16px #0005}
 .arrow:hover{background:#fff}.prev{left:clamp(10px,3vw,44px)}.next{right:clamp(10px,3vw,44px)}
@@ -58,7 +62,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ba9b63;outline-offset:3p
 <h1>Galerie d’art</h1><div class="counter" id="counter" aria-live="polite">1 / 8</div>
 </header>
 <section class="museum" id="museum" aria-label="Salle d’exposition">
-<button class="room" id="enlarge" aria-label="Agrandir le tableau"><img id="art-image" src="medias/galerie/ambiances/gris.webp?v=183" alt="Composition grise de Solen, présentée dans un musée de pierre claire, avec la poupée originale de dos" width="1600" height="900" decoding="async" fetchpriority="high"></button>
+<button class="room" id="enlarge" aria-label="Agrandir le tableau"><span class="room-scene" id="scene"><img id="art-image" src="medias/galerie/ambiances/gris.webp?v=184" alt="Composition grise de Solen, présentée dans un musée de pierre claire, avec la poupée originale de dos" width="1600" height="900" decoding="async" fetchpriority="high"><span class="museum-plaque" id="museum-plaque" aria-hidden="true"><strong id="plaque-title">Composition grise</strong><small id="plaque-author">Auteur : Solen</small></span></span></button>
 <button class="arrow prev" id="prev" aria-label="Œuvre précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
 <button class="arrow next" id="next" aria-label="Œuvre suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
 </section>
@@ -82,8 +86,9 @@ const artworks=[
 ];
 const $=id=>document.getElementById(id),img=$('art-image'),nav=$('navigation'),detail=$('detail');
 let index=0,startX=null;
+const plaqueLayout={"gris":[69.5,58,11.7],"abstrait-bleu":[65.9,58,11.5],"hibiscus":[66.4,59,11.3],"fleurs-abstraites":[71.7,58,10.7],"triptyque":[68.7,57,11.4],"silhouettes":[65.8,58,11.7],"poupee-bordelaise":[65,58,12.1],"poupee":[65.7,59,11.5]};
 const author=a=>a.author||'Solen';
-const src=a=>'medias/galerie/'+a.file+'.webp',roomSrc=a=>'medias/galerie/ambiances/'+a.file+'.webp?v=183';
+const src=a=>'medias/galerie/'+a.file+'.webp',roomSrc=a=>'medias/galerie/ambiances/'+a.file+'.webp?v=184';
 for(const [i,a] of artworks.entries()){
  const b=document.createElement('button');b.className='thumbnail';b.type='button';b.setAttribute('aria-label',a.label+' — '+author(a));b.title=a.label;
  const im=new Image();im.src='medias/galerie/vignettes/'+a.file+'.webp';im.alt='';im.loading='lazy';im.decoding='async';b.append(im);b.addEventListener('click',()=>show(i));nav.append(b)
@@ -91,6 +96,7 @@ for(const [i,a] of artworks.entries()){
 function show(i){
  index=(i+artworks.length)%artworks.length;const a=artworks[index];
  img.src=roomSrc(a);img.alt=a.label+' de '+author(a)+', '+a.decor+(index<6?', avec la poupée originale de dos en observation':'');
+ const [px,py,pw]=plaqueLayout[a.file];const plaque=$('museum-plaque');plaque.style.setProperty('--plaque-x',px+'%');plaque.style.setProperty('--plaque-y',py+'%');plaque.style.setProperty('--plaque-w',pw+'%');$('plaque-title').textContent=a.label;$('plaque-author').textContent='Auteur : '+author(a);
  $('wall-label').textContent=a.label;$('author').textContent='Auteur : '+author(a);$('counter').textContent=(index+1)+' / '+artworks.length;
  $('enlarge').setAttribute('aria-label','Agrandir « '+a.label+' » de '+author(a));
  for(const [n,b] of [...nav.children].entries())b.setAttribute('aria-current',String(n===index));
