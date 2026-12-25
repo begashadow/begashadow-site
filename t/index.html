@@ -168,6 +168,15 @@ main.camera-zoom.camera-returning{transition:transform 1200ms cubic-bezier(.33,.
 html.cinema-full #nature{display:none}
 html.cinema-full main .garland-light,html.cinema-full main .sky-star,html.cinema-full main i{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){main.camera-zoom,#cinema-shade{transition:none!important}}
+/* Téléphone : zoom autonome du lecteur, toujours centré sur le viewport visible. */
+html.mobile-cinema{overscroll-behavior:none}
+html.mobile-cinema main{container-type:normal;transform:none;will-change:auto;overflow:visible}
+html.mobile-cinema #movie{position:fixed;z-index:100;left:var(--mobile-x);top:var(--mobile-y);width:var(--mobile-w);height:var(--mobile-h);aspect-ratio:auto;max-width:none;max-height:none;transform:none;transition:left 100ms linear,top 100ms linear,width 100ms linear,height 100ms linear}
+html.mobile-cinema #movie.mobile-instant{transition:none}
+html.mobile-cinema #movie.mobile-returning{transition:left 1200ms cubic-bezier(.33,.05,.22,1),top 1200ms cubic-bezier(.33,.05,.22,1),width 1200ms cubic-bezier(.33,.05,.22,1),height 1200ms cubic-bezier(.33,.05,.22,1)}
+html.mobile-cinema #cinema-shade{background:#000;pointer-events:auto;touch-action:none}
+html.mobile-cinema #cinema-shade span{display:none}
+@media(prefers-reduced-motion:reduce){html.mobile-cinema #movie{transition:none!important}}
 /* Commande plein écran discrète, indépendante du mouvement de caméra. */
 #fullscreen-toggle,#replay-toggle{position:fixed;z-index:110;bottom:max(12px,env(safe-area-inset-bottom));width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid #d5aa634d;border-radius:9px;background:#0a0805c9;color:#ffdfa0;opacity:.62;transition:opacity .2s,background .2s}
 #fullscreen-toggle{right:max(12px,env(safe-area-inset-right))}
@@ -374,6 +383,7 @@ document.addEventListener('visibilitychange',()=>{
  else ac.resume().catch(()=>{})
 })
 const wide=matchMedia('(min-width:820px) and (orientation:landscape)')
+const mobileCinema=matchMedia('(max-width:819px),(pointer:coarse)')
 const pcFullscreen=matchMedia('(min-width:820px) and (orientation:landscape) and (hover:hover) and (pointer:fine)')
 const play=$('#film'),slot=$('#movie-slot'),shade=$('#cinema-shade'),root=document.documentElement,paysage=$('.paysage')
 let frame=$('#movie video'),ytPlayer=null,ytReady=false,ytTimer=0,session=0,lastPosition=null,lastGeometry='',returnTimer=0,returning=false,endExitRequested=false,replayDeadline=0,replayFallback=false
@@ -393,14 +403,41 @@ function cinemaGeometry(progress,anchor,viewport,base){
  return {scale:wholeScale,dx:x-base.left-wholeScale*(a.left-base.left),dy:y-base.top-wholeScale*(a.top-base.top),
   left:x,top:y,right:x+a.width*wholeScale,bottom:y+a.height*wholeScale}
 }
+function mobileViewport(){
+ const v=window.visualViewport;
+ return v&&v.width&&v.height?{left:v.offsetLeft,top:v.offsetTop,width:v.width,height:v.height}:{left:0,top:0,width:window.innerWidth,height:window.innerHeight};
+}
+function setMobileBox(b){
+ for(const [name,value] of [['x',b.left],['y',b.top],['w',b.width],['h',b.height]])movie.style.setProperty('--mobile-'+name,value+'px');
+}
+function renderMobileCinema(progress,instant=false){
+ if(returning){cancelReturn();lastGeometry=''}
+ const entering=!root.classList.contains('mobile-cinema');
+ root.classList.add('cinema-mode','mobile-cinema');
+ root.classList.toggle('cinema-full',progress===1);
+ stage.classList.remove('camera-zoom','camera-instant','camera-returning');
+ stage.style.removeProperty('--camera-transform');
+ const start=contained(slot.getBoundingClientRect()),end=contained(mobileViewport());
+ if(!start.width||!end.width)return;
+ const lerp=(a,b)=>a+(b-a)*progress;
+ // Interpoler les dimensions du lecteur, sans déplacer ni agrandir tout le décor.
+ const box={left:lerp(start.left,end.left),top:lerp(start.top,end.top),width:lerp(start.width,end.width),height:lerp(start.height,end.height)};
+ const key=['mobile',box.left,box.top,box.width,box.height,progress,instant].join('|');
+ if(lastGeometry===key)return;
+ lastGeometry=key;
+ movie.classList.toggle('mobile-instant',instant||entering);
+ setMobileBox(box);
+ shade.hidden=false;
+ shade.style.setProperty('--shade',String(Math.min(1,progress)));
+}
 function cancelReturn(){
  if(returnTimer)clearTimeout(returnTimer)
- returnTimer=0;returning=false;stage.classList.remove('camera-returning');shade.classList.remove('camera-returning')
+ returnTimer=0;returning=false;stage.classList.remove('camera-returning');movie.classList.remove('mobile-returning');shade.classList.remove('camera-returning')
 }
 function resetCinema(){
  if(!root.classList.contains('cinema-mode')&&!returning)return
  cancelReturn()
- root.classList.remove('cinema-mode','cinema-full')
+ root.classList.remove('cinema-mode','cinema-full','mobile-cinema');movie.classList.remove('mobile-instant','mobile-returning');for(const n of ['x','y','w','h'])movie.style.removeProperty('--mobile-'+n)
  stage.classList.remove('camera-zoom','camera-instant')
  stage.style.removeProperty('--camera-transform')
  shade.hidden=true
@@ -420,6 +457,9 @@ function finishCinema(){
  if(returning)return
  if(!root.classList.contains('cinema-mode')){exitFullscreenAtEnd();return}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){resetCinema();exitFullscreenAtEnd();return}
+ if(root.classList.contains('mobile-cinema')){
+  returning=true;root.classList.remove('cinema-full');movie.classList.remove('mobile-instant');movie.classList.add('mobile-returning');shade.classList.add('camera-returning');setMobileBox(contained(slot.getBoundingClientRect()));shade.style.setProperty('--shade','0');returnTimer=setTimeout(()=>{resetCinema()},1230);return;
+ }
  returning=true
  root.classList.remove('cinema-full')
  stage.classList.remove('camera-instant')
@@ -431,6 +471,8 @@ function finishCinema(){
 function renderCinema(seconds,instant=false){
  const p=cinemaProgress(seconds)
  if(!p||movie.hidden){resetCinema();return}
+ if(mobileCinema.matches){renderMobileCinema(p,instant);return}
+ if(root.classList.contains('mobile-cinema'))resetCinema();
  if(returning){cancelReturn();lastGeometry=''}
  // La boîte de paysage et les offsets restent non transformés, même pendant le zoom.
  const base=paysage.getBoundingClientRect(),a={left:base.left+slot.offsetLeft,top:base.top+slot.offsetTop,width:slot.offsetWidth,height:slot.offsetHeight}
@@ -577,6 +619,9 @@ window.addEventListener('resize',()=>{
  clearTimeout(resizeTimer)
  resizeTimer=setTimeout(()=>{if(!movie.hidden&&!wide.matches&&!root.classList.contains('cinema-mode'))movie.scrollIntoView({block:'center'})},200)
 })
+window.visualViewport?.addEventListener('resize',()=>{if(root.classList.contains('mobile-cinema')&&!returning)syncCinema(true)});
+window.visualViewport?.addEventListener('scroll',()=>{if(root.classList.contains('mobile-cinema')&&!returning)syncCinema(true)});
+mobileCinema.addEventListener('change',()=>syncCinema(true));
 document.addEventListener('fullscreenchange',()=>syncCinema(true))
 document.addEventListener('webkitfullscreenchange',()=>syncCinema(true))
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!art.open&&!dollArt.open&&!letter.open&&!dossier.open&&!galleryDialog.open&&!movie.hidden)stopClip()})
