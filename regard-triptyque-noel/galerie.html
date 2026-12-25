@@ -84,13 +84,13 @@ const artworks=[
  {file:'fleurs-abstraites',label:'Fleurs abstraites',alt:'Deux fleurs abstraites aux couleurs vives, sur fond bleu et argent',decor:'jardin de sculptures avec banc'},
  {file:'triptyque',label:'Triptyque floral',alt:'Triptyque vert aux fleurs tropicales rouges et blanches',decor:'jardin de palmiers et mur volcanique'},
  {file:'silhouettes',label:'Trois silhouettes',alt:'Trois silhouettes argentées sur une peinture rouge, orangée et jaune',decor:'salle de musée sombre et chaleureuse avec banc en bois'},
- {file:'poupee-bordelaise',label:'Poupée bordelaise',author:'BEGA',alt:'Portrait de la poupée avec le maillot marine, rose et blanc des Girondins de Bordeaux',decor:'salle finale où la poupée originale contemple son portrait bordelais'},
+ {file:'poupee-bordelaise',label:'Supportrice des Girondins de Bordeaux',author:'BEGA',alt:'Portrait de la poupée avec le maillot marine, rose et blanc des Girondins de Bordeaux',decor:'salle finale où la poupée originale contemple son portrait bordelais'},
  {file:'poupee',label:'Poupée',alt:'Poupée peinte aux cheveux bruns, kimono rouge et fleurs claires',decor:'alcôve de musée où la poupée bordelaise contemple le portrait original de Solen'}
 ];
 const $=id=>document.getElementById(id),img=$('art-image'),nav=$('navigation'),detail=$('detail');
 let index=0,startX=null;
 const plaqueMetals={"gris":"or","abstrait-bleu":"argent","hibiscus":"or","fleurs-abstraites":"argent","triptyque":"or","silhouettes":"or","poupee-bordelaise":"argent","poupee":"or"};
-const plaqueLayout={"gris":[69.5,58,12.8],"abstrait-bleu":[65.9,58,11.5],"hibiscus":[66.4,59,11.3],"fleurs-abstraites":[71.7,58,10.7],"triptyque":[68.7,57,11.4],"silhouettes":[65.8,58,11.7],"poupee-bordelaise":[65,58,12.1],"poupee":[65.7,59,11.5]};
+const plaqueLayout={"gris":[69.5,58,12.8],"abstrait-bleu":[65.9,58,11.5],"hibiscus":[66.4,59,11.3],"fleurs-abstraites":[71.7,58,10.7],"triptyque":[68.7,57,11.4],"silhouettes":[65.8,58,11.7],"poupee-bordelaise":[19.4,57,16],"poupee":[65.7,59,11.5]};
 const author=a=>a.author||'Solen';
 const src=a=>'medias/galerie/'+a.file+'.webp',roomSrc=a=>'medias/galerie/ambiances/'+a.file+'.webp?v=184';
 for(const [i,a] of artworks.entries()){
