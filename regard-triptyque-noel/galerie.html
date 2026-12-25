@@ -35,6 +35,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #ba9b63;outline-offset:3p
 .museum-plaque[data-featured="true"] strong{font-size:1.12cqw;line-height:1.18}
 .museum-plaque[data-featured="true"] .plaque-description{font-size:.87cqw;line-height:1.27;margin:.50cqw .12cqw 0;padding-top:.45cqw;border-top:1px solid #977b4b78}
 .museum-plaque[data-featured="true"] small{font-size:.79cqw;margin-top:.58cqw}
+.bench-observer{position:absolute;left:50%;bottom:18.9%;height:13.9%;aspect-ratio:107/177;transform:translateX(-50%);pointer-events:none;z-index:1}
+.bench-observer::before{content:"";position:absolute;left:11%;bottom:-1%;width:92%;height:5.5%;border-radius:50%;background:#170d07b0;filter:blur(.12cqw);transform:translateX(6%)}
+.bench-observer::after{content:"";position:absolute;left:18%;bottom:0;width:64%;height:2.4%;border-radius:50%;background:#100905bd;filter:blur(.06cqw)}
+.room .bench-observer img{position:relative;display:block;width:100%;height:100%;object-fit:contain;z-index:1}
 .room img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;min-height:0;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);height:48px;width:48px;display:grid;place-items:center;border-radius:50%;background:#faf7eee9;color:#302923;border:1px solid #fff5;box-shadow:0 3px 16px #0005}
 .arrow:hover{background:#fff}.prev{left:clamp(10px,3vw,44px)}.next{right:clamp(10px,3vw,44px)}
@@ -72,7 +76,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ba9b63;outline-offset:3p
 <h1>Galerie d’art</h1><div class="counter" id="counter" aria-live="polite">1 / 8</div>
 </header>
 <section class="museum" id="museum" aria-label="Salle d’exposition">
-<button class="room" id="enlarge" aria-label="Agrandir le tableau"><span class="room-scene" id="scene"><img id="art-image" src="medias/galerie/ambiances/gris.webp?v=184" alt="Écrits et résonances de Solen, présentée dans un musée de pierre claire, avec la poupée originale de dos" width="1600" height="900" decoding="async" fetchpriority="high"><span class="museum-plaque" data-featured="true" id="museum-plaque" aria-hidden="true"><strong id="plaque-title">Écrits et résonances</strong><span class="plaque-description" id="plaque-description">Une invitation au voyage à travers les récits écrits et les échos musicaux chromatiques.</span><small id="plaque-author">Auteur : Solen</small></span></span></button>
+<button class="room" id="enlarge" aria-label="Agrandir le tableau"><span class="room-scene" id="scene"><img id="art-image" src="medias/galerie/ambiances/gris.webp?v=184" alt="Écrits et résonances de Solen, présentée dans un musée de pierre claire, avec la poupée originale de dos" width="1600" height="900" decoding="async" fetchpriority="high"><span class="bench-observer" id="bench-observer" hidden aria-hidden="true"><img src="medias/galerie/ambiances/poupette-dos.png?v=205" alt="" width="107" height="177"></span><span class="museum-plaque" data-featured="true" id="museum-plaque" aria-hidden="true"><strong id="plaque-title">Écrits et résonances</strong><span class="plaque-description" id="plaque-description">Une invitation au voyage à travers les récits écrits et les échos musicaux chromatiques.</span><small id="plaque-author">Auteur : Solen</small></span></span></button>
 <button class="arrow prev" id="prev" aria-label="Œuvre précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
 <button class="arrow next" id="next" aria-label="Œuvre suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
 </section>
@@ -90,7 +94,7 @@ const artworks=[
  {file:'hibiscus',label:'L’Hibiscus',alt:'Grande fleur rouge sur un fond crème texturé',decor:'mur de pierre au milieu d’un jardin tropical'},
  {file:'fleurs-abstraites',label:'Pause florale',alt:'Deux fleurs abstraites aux couleurs vives, sur fond bleu et argent',decor:'jardin de sculptures avec banc'},
  {file:'triptyque',label:'Regard Triptyque',alt:'Triptyque vert aux fleurs tropicales rouges et blanches',decor:'jardin de palmiers et mur volcanique'},
- {file:'silhouettes',label:'Trois silhouettes',alt:'Trois silhouettes argentées sur une peinture rouge, orangée et jaune',decor:'salle de musée sombre et chaleureuse avec banc en bois'},
+ {file:'silhouettes',label:'Trois silhouettes',alt:'Trois silhouettes argentées sur une peinture rouge, orangée et jaune',decor:'salle de musée sombre et chaleureuse avec la poupée sur le banc en bois'},
  {file:'poupee-bordelaise',label:'La Girondine',author:'BEGA',alt:'Portrait de la poupée avec le maillot marine, rose et blanc des Girondins de Bordeaux',decor:'salle finale où la poupée originale contemple son portrait bordelais'},
  {file:'poupee',label:'La Poupette',alt:'Poupée peinte aux cheveux bruns, kimono rouge et fleurs claires',decor:'alcôve de musée où la poupée bordelaise contemple le portrait original de Solen'}
 ];
@@ -99,14 +103,14 @@ let index=0,startX=null;
 const plaqueMetals={"gris":"or","abstrait-bleu":"argent","hibiscus":"or","fleurs-abstraites":"argent","triptyque":"or","silhouettes":"or","poupee-bordelaise":"argent","poupee":"or"};
 const plaqueLayout={"gris":[69.5,53,18.3],"abstrait-bleu":[65.9,58,11.5],"hibiscus":[66.4,59,11.3],"fleurs-abstraites":[71.7,58,10.7],"triptyque":[68.7,57,11.4],"silhouettes":[65.8,58,11.7],"poupee-bordelaise":[19.4,57,16],"poupee":[65.7,59,11.5]};
 const author=a=>a.author||'Solen';
-const src=a=>'medias/galerie/'+a.file+'.webp',roomSrc=a=>'medias/galerie/ambiances/'+a.file+'.webp?v=184';
+const src=a=>'medias/galerie/'+a.file+'.webp',roomSrc=a=>'medias/galerie/ambiances/'+(a.file==='silhouettes'?'silhouettes-banc.webp?v=205':a.file+'.webp?v=184');
 for(const [i,a] of artworks.entries()){
  const b=document.createElement('button');b.className='thumbnail';b.type='button';b.setAttribute('aria-label',a.label+' — '+author(a));b.title=a.label;
  const im=new Image();im.src='medias/galerie/vignettes/'+a.file+'.webp';im.alt='';im.loading='lazy';im.decoding='async';b.append(im);b.addEventListener('click',()=>show(i));nav.append(b)
 }
 function show(i){
  index=(i+artworks.length)%artworks.length;const a=artworks[index];
- img.src=roomSrc(a);img.alt=a.label+' de '+author(a)+', '+a.decor+(index<6?', avec la poupée originale de dos en observation':'');
+ img.src=roomSrc(a);$('bench-observer').hidden=a.file!=='silhouettes';img.alt=a.label+' de '+author(a)+', '+a.decor+(index<6?', avec la poupée originale de dos en observation':'');
  const [px,py,pw]=plaqueLayout[a.file];const plaque=$('museum-plaque');plaque.dataset.metal=plaqueMetals[a.file];plaque.dataset.featured=String(!!a.description);plaque.style.setProperty('--plaque-x',px+'%');plaque.style.setProperty('--plaque-y',py+'%');plaque.style.setProperty('--plaque-w',pw+'%');$('plaque-title').textContent=a.label;const description=$('plaque-description');description.textContent=a.description||'';description.hidden=!a.description;$('plaque-author').textContent='Auteur : '+author(a);
  $('wall-label').textContent=a.label;$('author').textContent='Auteur : '+author(a);$('counter').textContent=(index+1)+' / '+artworks.length;
  $('enlarge').setAttribute('aria-label','Agrandir « '+a.label+' » de '+author(a));
