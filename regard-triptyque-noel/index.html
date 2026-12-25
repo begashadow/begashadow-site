@@ -220,7 +220,7 @@ html:has(#download-card[open]){overflow:hidden}
 <button class="hot gift-letter desktop-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 <a id="dossier-gift" class="hot" href="medias/Regard_Triptyque_Dossier_Depot_2026_copie_consultation.pdf" target="_blank" rel="noopener" aria-label="Découvrir le dossier de protection des paroles" title="Protection des paroles"></a>
 <a id="video-gift" class="hot" aria-haspopup="dialog" aria-controls="download-card" href="https://github.com/begashadow/begashadow-site/releases/download/regard-triptyque-2026/Clip_Regard_Triptyque.mov" target="_blank" rel="noopener noreferrer" aria-label="Vidéo à télécharger — Regard Triptyque (239 Mo)" title="Vidéo à télécharger"></a>
-<a id="mp3-gift" class="hot" aria-haspopup="dialog" aria-controls="download-card" href="https://github.com/begashadow/begashadow-site/releases/download/regard-triptyque-2026/Regard_Triptyque.mp3" target="_blank" rel="noopener noreferrer" aria-label="Son à télécharger — Regard Triptyque (MP3, 14 Mo)" title="Son à télécharger"></a>
+<a id="mp3-gift" class="hot" aria-haspopup="dialog" aria-controls="download-card" href="https://github.com/begashadow/begashadow-site/releases/download/regard-triptyque-2026/Regard_Triptyque.mp3" target="_blank" rel="noopener noreferrer" aria-label="MP3 à télécharger — Regard Triptyque (MP3, 14 Mo)" title="MP3 à télécharger"></a>
 </main></div>
 </div>
 <div id="cinema-shade" hidden aria-hidden="true"><span class="matte-top"></span><span class="matte-bottom"></span><span class="matte-left"></span><span class="matte-right"></span></div>
@@ -249,7 +249,7 @@ const downloadCard=$('#download-card'),downloadAction=$('#download-action');
 let lastDownloadGift=null;
 for(const item of [
  {id:'video-gift',title:'Vidéo à télécharger',info:'Regard Triptyque · Vidéo originale · 239 Mo',action:'Télécharger la vidéo'},
- {id:'mp3-gift',title:'Son à télécharger',info:'Regard Triptyque · MP3 · 14 Mo',action:'Télécharger le son'}
+ {id:'mp3-gift',title:'MP3 à télécharger',info:'Regard Triptyque · MP3 · 14 Mo',action:'Télécharger le MP3'}
 ]){
  const gift=document.getElementById(item.id);
  gift.addEventListener('click',event=>{
