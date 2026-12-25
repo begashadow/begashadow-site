@@ -27,6 +27,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ba9b63;outline-offset:3p
 .museum-plaque::before,.museum-plaque::after{content:"";position:absolute;top:50%;width:.25cqw;height:.25cqw;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff9,var(--screw) 55%,#332b24);box-shadow:0 .05cqw .07cqw #0006;transform:translateY(-50%)}
 .museum-plaque::before{left:.28cqw}.museum-plaque::after{right:.28cqw}
 .museum-plaque strong{display:block;font-size:1.1cqw;font-weight:600;line-height:1.13}
+.museum-plaque .plaque-description{display:block;font:italic .86cqw/1.26 Georgia,serif;margin-top:.38cqw;color:var(--ink)}
 .museum-plaque small{display:block;font-family:Arial,sans-serif;font-size:.88cqw;font-weight:500;line-height:1.25;margin-top:.32cqw;color:var(--ink)}
 .room img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;min-height:0;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);height:48px;width:48px;display:grid;place-items:center;border-radius:50%;background:#faf7eee9;color:#302923;border:1px solid #fff5;box-shadow:0 3px 16px #0005}
@@ -65,12 +66,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #ba9b63;outline-offset:3p
 <h1>Galerie d’art</h1><div class="counter" id="counter" aria-live="polite">1 / 8</div>
 </header>
 <section class="museum" id="museum" aria-label="Salle d’exposition">
-<button class="room" id="enlarge" aria-label="Agrandir le tableau"><span class="room-scene" id="scene"><img id="art-image" src="medias/galerie/ambiances/gris.webp?v=184" alt="Invitation au voyage à travers les récits écrits et les ondes musicales chromatiques de Solen, présentée dans un musée de pierre claire, avec la poupée originale de dos" width="1600" height="900" decoding="async" fetchpriority="high"><span class="museum-plaque" id="museum-plaque" aria-hidden="true"><strong id="plaque-title">Invitation au voyage à travers les récits écrits et les ondes musicales chromatiques</strong><small id="plaque-author">Auteur : Solen</small></span></span></button>
+<button class="room" id="enlarge" aria-label="Agrandir le tableau"><span class="room-scene" id="scene"><img id="art-image" src="medias/galerie/ambiances/gris.webp?v=184" alt="Écrits et résonances de Solen, présentée dans un musée de pierre claire, avec la poupée originale de dos" width="1600" height="900" decoding="async" fetchpriority="high"><span class="museum-plaque" id="museum-plaque" aria-hidden="true"><strong id="plaque-title">Écrits et résonances</strong><span class="plaque-description" id="plaque-description">Une invitation au voyage à travers les récits écrits et les ondes musicales chromatiques.</span><small id="plaque-author">Auteur : Solen</small></span></span></button>
 <button class="arrow prev" id="prev" aria-label="Œuvre précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
 <button class="arrow next" id="next" aria-label="Œuvre suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
 </section>
 <footer class="footer">
-<div class="cartel" aria-live="polite"><h2 id="wall-label">Invitation au voyage à travers les récits écrits et les ondes musicales chromatiques</h2><p id="author">Auteur : Solen</p></div>
+<div class="cartel" aria-live="polite"><h2 id="wall-label">Écrits et résonances</h2><p id="author">Auteur : Solen</p></div>
 <nav class="navigation" id="navigation" aria-label="Choisir une œuvre"></nav>
 <button class="detail-button" id="detail-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5m-10-13v6m-3-3h6"/></svg>Agrandir</button>
 </footer>
@@ -78,7 +79,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ba9b63;outline-offset:3p
 <dialog id="detail" aria-label="Tableau agrandi"><button id="detail-close">Fermer ×</button><img id="detail-img" alt=""><div id="detail-caption"></div></dialog>
 <script>
 const artworks=[
- {file:'gris',label:'Invitation au voyage à travers les récits écrits et les ondes musicales chromatiques',alt:'Peinture abstraite grise, tracés blancs, noirs et dorés',decor:'musée de pierre claire avec banc de chêne'},
+ {file:'gris',label:'Écrits et résonances',description:'Une invitation au voyage à travers les récits écrits et les ondes musicales chromatiques.',alt:'Peinture abstraite grise, tracés blancs, noirs et dorés',decor:'musée de pierre claire avec banc de chêne'},
  {file:'abstrait-bleu',label:'Le Grand Bleu',alt:'Peinture abstraite bleu, orange, jaune et blanc',decor:'salle de béton contemporaine et lumineuse'},
  {file:'hibiscus',label:'L’Hibiscus',alt:'Grande fleur rouge sur un fond crème texturé',decor:'mur de pierre au milieu d’un jardin tropical'},
  {file:'fleurs-abstraites',label:'Une pause dans l’instant floral',alt:'Deux fleurs abstraites aux couleurs vives, sur fond bleu et argent',decor:'jardin de sculptures avec banc'},
@@ -100,7 +101,7 @@ for(const [i,a] of artworks.entries()){
 function show(i){
  index=(i+artworks.length)%artworks.length;const a=artworks[index];
  img.src=roomSrc(a);img.alt=a.label+' de '+author(a)+', '+a.decor+(index<6?', avec la poupée originale de dos en observation':'');
- const [px,py,pw]=plaqueLayout[a.file];const plaque=$('museum-plaque');plaque.dataset.metal=plaqueMetals[a.file];plaque.style.setProperty('--plaque-x',px+'%');plaque.style.setProperty('--plaque-y',py+'%');plaque.style.setProperty('--plaque-w',pw+'%');$('plaque-title').textContent=a.label;$('plaque-author').textContent='Auteur : '+author(a);
+ const [px,py,pw]=plaqueLayout[a.file];const plaque=$('museum-plaque');plaque.dataset.metal=plaqueMetals[a.file];plaque.style.setProperty('--plaque-x',px+'%');plaque.style.setProperty('--plaque-y',py+'%');plaque.style.setProperty('--plaque-w',pw+'%');$('plaque-title').textContent=a.label;const description=$('plaque-description');description.textContent=a.description||'';description.hidden=!a.description;$('plaque-author').textContent='Auteur : '+author(a);
  $('wall-label').textContent=a.label;$('author').textContent='Auteur : '+author(a);$('counter').textContent=(index+1)+' / '+artworks.length;
  $('enlarge').setAttribute('aria-label','Agrandir « '+a.label+' » de '+author(a));
  for(const [n,b] of [...nav.children].entries())b.setAttribute('aria-current',String(n===index));
