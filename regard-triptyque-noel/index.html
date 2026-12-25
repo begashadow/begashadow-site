@@ -178,6 +178,15 @@ html.cinema-mode #fullscreen-toggle,html.cinema-mode #replay-toggle{display:none
 #fullscreen-toggle[aria-pressed="true"] .fs-exit{display:block}
 @media(pointer:coarse){#fullscreen-toggle{opacity:.78}}
 @media(max-width:819px),(orientation:portrait),(hover:none),(pointer:coarse){#fullscreen-toggle,#replay-toggle{display:none!important}}
+/* Encart de téléchargement, commun aux deux cadeaux. */
+#download-card{position:fixed;inset:0;margin:auto;width:min(90vw,390px);max-width:390px;padding:31px 25px 26px;background:linear-gradient(155deg,#241a0f,#0b0c10);border:1px solid #d5aa63;border-radius:12px;box-shadow:0 12px 48px #000b;text-align:center;color:#ffdfa0}
+#download-card::backdrop{background:#010710b8}
+#download-card h2{margin:0 0 10px;font:normal 25px/1.2 Georgia;color:#ffe3b0}
+#download-card p{margin:0 0 23px;font:14px/1.5 system-ui;color:#e5c595}
+#download-card .download-action{display:block;width:100%;padding:13px 15px;border:1px solid #e6c17f;border-radius:7px;background:linear-gradient(115deg,#c99451,#ffe3a7,#deb471);color:#281409;font:600 16px/1.25 Georgia;text-decoration:none}
+#download-card .download-action:is(:hover,:focus-visible){filter:brightness(1.12)}
+#download-card .download-close{display:block;margin:10px auto 0;padding:9px 16px;border:0;background:transparent;color:#e7c68e;font:14px system-ui}
+html:has(#download-card[open]){overflow:hidden}
 </style>
 <body>
 <div id="gate" class="accueil">
@@ -210,8 +219,8 @@ html.cinema-mode #fullscreen-toggle,html.cinema-mode #replay-toggle{display:none
 <button class="hot gift-letter portrait-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 <button class="hot gift-letter desktop-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 <a id="dossier-gift" class="hot" href="medias/Regard_Triptyque_Dossier_Depot_2026_copie_consultation.pdf" target="_blank" rel="noopener" aria-label="Découvrir le dossier de protection des paroles" title="Protection des paroles"></a>
-<a id="video-gift" class="hot" href="https://drive.google.com/uc?export=download&amp;id=1W91w59fSXbsrkb5nEj7oSJ0iUT5xC4nf" target="_blank" rel="noopener noreferrer" aria-label="Vidéo à télécharger — Regard Triptyque (222 Mo)" title="Vidéo à télécharger"></a>
-<a id="mp3-gift" class="hot" href="https://drive.google.com/uc?export=download&amp;id=1jWaH1uLpWR-8QXWF6Mq7qYB7Hn6s14Gq" target="_blank" rel="noopener noreferrer" aria-label="Son à télécharger — Regard Triptyque (MP3, 11 Mo)" title="Son à télécharger"></a>
+<a id="video-gift" class="hot" aria-haspopup="dialog" aria-controls="download-card" href="https://drive.google.com/uc?export=download&amp;id=1W91w59fSXbsrkb5nEj7oSJ0iUT5xC4nf" target="_blank" rel="noopener noreferrer" aria-label="Vidéo à télécharger — Regard Triptyque (222 Mo)" title="Vidéo à télécharger"></a>
+<a id="mp3-gift" class="hot" aria-haspopup="dialog" aria-controls="download-card" href="https://drive.google.com/uc?export=download&amp;id=1jWaH1uLpWR-8QXWF6Mq7qYB7Hn6s14Gq" target="_blank" rel="noopener noreferrer" aria-label="Son à télécharger — Regard Triptyque (MP3, 11 Mo)" title="Son à télécharger"></a>
 </main></div>
 </div>
 <div id="cinema-shade" hidden aria-hidden="true"><span class="matte-top"></span><span class="matte-bottom"></span><span class="matte-left"></span><span class="matte-right"></span></div>
@@ -223,12 +232,41 @@ html.cinema-mode #fullscreen-toggle,html.cinema-mode #replay-toggle{display:none
 <dialog id="dossier" aria-label="Dossier de dépôt et de preuve d’antériorité - copie de consultation"><div class="dossier-toolbar"><strong>Dossier de dépôt — Regard Triptyque</strong><a href="medias/Regard_Triptyque_Dossier_Depot_2026_copie_consultation.pdf" target="_blank" rel="noopener">Ouvrir le PDF</a><button id="dossier-close" type="button">Fermer</button></div><iframe id="dossier-pdf" title="Copie de consultation du dossier de dépôt de Regard Triptyque"></iframe></dialog>
 
 <dialog id="gallery-dialog" aria-label="Galerie d’art"><iframe id="gallery-frame" title="Visite de la galerie d’art"></iframe></dialog>
+<dialog id="download-card" aria-labelledby="download-title" aria-describedby="download-info">
+<h2 id="download-title"></h2>
+<p id="download-info"></p>
+<a id="download-action" class="download-action" target="_blank" rel="noopener noreferrer"></a>
+<button id="download-close" class="download-close" type="button">Fermer</button>
+</dialog>
 <script defer src="medias/nature.js?v=21"></script>
 <script>
 const $=q=>document.querySelector(q), stage=$('main'),letter=$('#letter'),movie=$('#movie')
 const words="Tout a commencé par une lettre que je n’ai jamais osé te donner, après que tu es allée contempler les coulées de lave à Sainte-Rose…\n\nIl m’aura fallu des mois pour transformer ces mots en images et en notes de musique, afin de te dire ce qu’un simple sourire a fait naître en moi…"
 letter.querySelector('p').textContent=words
 const art=$('#art'),dollArt=$('#doll-art'),dossier=$('#dossier'),galleryDialog=$('#gallery-dialog'),galleryFrame=$('#gallery-frame');
+// Les cadeaux ouvrent un encart ; le fichier ne part qu'après confirmation.
+const downloadCard=$('#download-card'),downloadAction=$('#download-action');
+let lastDownloadGift=null;
+for(const item of [
+ {id:'video-gift',title:'Vidéo à télécharger',info:'Regard Triptyque · Vidéo originale · 222 Mo',action:'Télécharger la vidéo'},
+ {id:'mp3-gift',title:'Son à télécharger',info:'Regard Triptyque · MP3 · 11 Mo',action:'Télécharger le son'}
+]){
+ const gift=document.getElementById(item.id);
+ gift.addEventListener('click',event=>{
+  if(typeof downloadCard.showModal!=='function'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(downloadCard.open)return;
+  lastDownloadGift=gift;
+  $('#download-title').textContent=item.title;
+  $('#download-info').textContent=item.info;
+  downloadAction.textContent=item.action;
+  downloadAction.href=gift.href;
+  downloadCard.showModal();
+ });
+}
+$('#download-close').addEventListener('click',()=>downloadCard.close());
+downloadCard.addEventListener('click',event=>{if(event.target===downloadCard){const r=downloadCard.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)downloadCard.close()}});
+downloadCard.addEventListener('close',()=>{lastDownloadGift?.focus({preventScroll:true});lastDownloadGift=null});
 let galleryWasPlaying=false;
 $('#gallery-gift').addEventListener('click',event=>{
  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
