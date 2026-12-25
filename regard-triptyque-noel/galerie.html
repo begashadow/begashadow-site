@@ -22,13 +22,19 @@ button:focus-visible,a:focus-visible{outline:3px solid #ba9b63;outline-offset:3p
 .museum{container-type:size;position:relative;min-width:0;min-height:0;overflow:hidden;background:#211e1b;display:grid;place-items:center}
 .room{height:100%;width:100%;display:grid;place-items:center;min-height:0;cursor:zoom-in;overflow:hidden}
 .room-scene{position:relative;display:block;width:min(100cqw,177.77778cqh);aspect-ratio:16/9;container-type:inline-size;flex:none}
-.museum-plaque{position:absolute;left:var(--plaque-x,69.5%);top:var(--plaque-y,58%);width:var(--plaque-w,21.5%);padding:.63cqw .92cqw .57cqw;text-align:center;--metal:linear-gradient(112deg,#bb9150 0%,#e4c487 22%,#efd8a7 40%,#c9a363 65%,#b0874b 100%);--edge:#8a6939;--ink:#302715;--engrave:#fff3ce88;--screw:#94723b;background:repeating-linear-gradient(0deg,#ffffff10 0px,#ffffff10 .5px,#15100b0c 1px,#ffffff00 2px),var(--metal);border:max(1px,.075cqw) solid var(--edge);border-radius:.13cqw;box-shadow:.17cqw .23cqw .34cqw #1d140c70,inset 0 1px 0 #ffffffa6,inset 0 -1px 0 #30231960;color:var(--ink);font-family:Georgia,serif;line-height:1.18;pointer-events:none;text-shadow:0 1px 0 var(--engrave)}
+.museum-plaque{position:absolute;left:var(--plaque-x,69.5%);top:var(--plaque-y,53%);width:var(--plaque-w,18.3%);padding:.63cqw .92cqw .57cqw;text-align:center;--metal:linear-gradient(112deg,#bb9150 0%,#e4c487 22%,#efd8a7 40%,#c9a363 65%,#b0874b 100%);--edge:#8a6939;--ink:#302715;--engrave:#fff3ce88;--screw:#94723b;background:repeating-linear-gradient(0deg,#ffffff10 0px,#ffffff10 .5px,#15100b0c 1px,#ffffff00 2px),var(--metal);border:max(1px,.075cqw) solid var(--edge);border-radius:.13cqw;box-shadow:.17cqw .23cqw .34cqw #1d140c70,inset 0 1px 0 #ffffffa6,inset 0 -1px 0 #30231960;color:var(--ink);font-family:Georgia,serif;line-height:1.18;pointer-events:none;text-shadow:0 1px 0 var(--engrave)}
 .museum-plaque[data-metal="argent"]{--metal:linear-gradient(112deg,#aeb3b7 0%,#dce0e2 24%,#f2f3f4 39%,#c8ced2 63%,#a7aeb3 100%);--edge:#747d83;--ink:#252d32;--engrave:#ffffffa0;--screw:#7a848a}
 .museum-plaque::before,.museum-plaque::after{content:"";position:absolute;top:50%;width:.25cqw;height:.25cqw;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff9,var(--screw) 55%,#332b24);box-shadow:0 .05cqw .07cqw #0006;transform:translateY(-50%)}
 .museum-plaque::before{left:.28cqw}.museum-plaque::after{right:.28cqw}
 .museum-plaque strong{display:block;font-size:1.1cqw;font-weight:600;line-height:1.13}
 .museum-plaque .plaque-description{display:block;font:italic .86cqw/1.26 Georgia,serif;margin-top:.38cqw;color:var(--ink)}
 .museum-plaque small{display:block;font-family:Arial,sans-serif;font-size:.88cqw;font-weight:500;line-height:1.25;margin-top:.32cqw;color:var(--ink)}
+.museum-plaque[data-featured="true"]{padding:1.04cqw 1.05cqw .92cqw;--ink:#392b19;--edge:#8c6b3b;background:repeating-linear-gradient(0deg,#fff1 0px,#fff0 .5px,#58422008 1px,#fff0 2px),linear-gradient(125deg,#b99a65 0%,#e0c895 18%,#f0dfb8 44%,#d1b582 82%,#b99561 100%);border-radius:.23cqw;box-shadow:0 .25cqw .42cqw #37230b60,inset 0 0 0 .11cqw #f7e7bd,inset 0 0 0 .22cqw #94774780;text-shadow:0 .035cqw 0 #fff8}
+.museum-plaque[data-featured="true"]::before,.museum-plaque[data-featured="true"]::after{top:.68cqw;width:.30cqw;height:.30cqw;box-shadow:0 .035cqw .09cqw #47331480;transform:none}
+.museum-plaque[data-featured="true"]::before{left:.60cqw}.museum-plaque[data-featured="true"]::after{right:.60cqw}
+.museum-plaque[data-featured="true"] strong{font-size:1.12cqw;line-height:1.18}
+.museum-plaque[data-featured="true"] .plaque-description{font-size:.87cqw;line-height:1.27;margin:.50cqw .12cqw 0;padding-top:.45cqw;border-top:1px solid #977b4b78}
+.museum-plaque[data-featured="true"] small{font-size:.79cqw;margin-top:.58cqw}
 .room img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;min-height:0;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .arrow{position:absolute;z-index:3;top:50%;transform:translateY(-50%);height:48px;width:48px;display:grid;place-items:center;border-radius:50%;background:#faf7eee9;color:#302923;border:1px solid #fff5;box-shadow:0 3px 16px #0005}
 .arrow:hover{background:#fff}.prev{left:clamp(10px,3vw,44px)}.next{right:clamp(10px,3vw,44px)}
@@ -66,7 +72,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ba9b63;outline-offset:3p
 <h1>Galerie d’art</h1><div class="counter" id="counter" aria-live="polite">1 / 8</div>
 </header>
 <section class="museum" id="museum" aria-label="Salle d’exposition">
-<button class="room" id="enlarge" aria-label="Agrandir le tableau"><span class="room-scene" id="scene"><img id="art-image" src="medias/galerie/ambiances/gris.webp?v=184" alt="Écrits et résonances de Solen, présentée dans un musée de pierre claire, avec la poupée originale de dos" width="1600" height="900" decoding="async" fetchpriority="high"><span class="museum-plaque" id="museum-plaque" aria-hidden="true"><strong id="plaque-title">Écrits et résonances</strong><span class="plaque-description" id="plaque-description">Une invitation au voyage à travers les récits écrits et les échos musicaux chromatiques.</span><small id="plaque-author">Auteur : Solen</small></span></span></button>
+<button class="room" id="enlarge" aria-label="Agrandir le tableau"><span class="room-scene" id="scene"><img id="art-image" src="medias/galerie/ambiances/gris.webp?v=184" alt="Écrits et résonances de Solen, présentée dans un musée de pierre claire, avec la poupée originale de dos" width="1600" height="900" decoding="async" fetchpriority="high"><span class="museum-plaque" data-featured="true" id="museum-plaque" aria-hidden="true"><strong id="plaque-title">Écrits et résonances</strong><span class="plaque-description" id="plaque-description">Une invitation au voyage à travers les récits écrits et les échos musicaux chromatiques.</span><small id="plaque-author">Auteur : Solen</small></span></span></button>
 <button class="arrow prev" id="prev" aria-label="Œuvre précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
 <button class="arrow next" id="next" aria-label="Œuvre suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
 </section>
@@ -82,7 +88,7 @@ const artworks=[
  {file:'gris',label:'Écrits et résonances',description:'Une invitation au voyage à travers les récits écrits et les échos musicaux chromatiques.',alt:'Peinture abstraite grise, tracés blancs, noirs et dorés',decor:'musée de pierre claire avec banc de chêne'},
  {file:'abstrait-bleu',label:'Le Grand Bleu',alt:'Peinture abstraite bleu, orange, jaune et blanc',decor:'salle de béton contemporaine et lumineuse'},
  {file:'hibiscus',label:'L’Hibiscus',alt:'Grande fleur rouge sur un fond crème texturé',decor:'mur de pierre au milieu d’un jardin tropical'},
- {file:'fleurs-abstraites',label:'Une pause dans l’instant floral',alt:'Deux fleurs abstraites aux couleurs vives, sur fond bleu et argent',decor:'jardin de sculptures avec banc'},
+ {file:'fleurs-abstraites',label:'Pause florale',alt:'Deux fleurs abstraites aux couleurs vives, sur fond bleu et argent',decor:'jardin de sculptures avec banc'},
  {file:'triptyque',label:'Regard Triptyque',alt:'Triptyque vert aux fleurs tropicales rouges et blanches',decor:'jardin de palmiers et mur volcanique'},
  {file:'silhouettes',label:'Trois silhouettes',alt:'Trois silhouettes argentées sur une peinture rouge, orangée et jaune',decor:'salle de musée sombre et chaleureuse avec banc en bois'},
  {file:'poupee-bordelaise',label:'La Girondine',author:'BEGA',alt:'Portrait de la poupée avec le maillot marine, rose et blanc des Girondins de Bordeaux',decor:'salle finale où la poupée originale contemple son portrait bordelais'},
@@ -91,7 +97,7 @@ const artworks=[
 const $=id=>document.getElementById(id),img=$('art-image'),nav=$('navigation'),detail=$('detail');
 let index=0,startX=null;
 const plaqueMetals={"gris":"or","abstrait-bleu":"argent","hibiscus":"or","fleurs-abstraites":"argent","triptyque":"or","silhouettes":"or","poupee-bordelaise":"argent","poupee":"or"};
-const plaqueLayout={"gris":[69.5,58,21.5],"abstrait-bleu":[65.9,58,11.5],"hibiscus":[66.4,59,11.3],"fleurs-abstraites":[71.7,58,16],"triptyque":[68.7,57,11.4],"silhouettes":[65.8,58,11.7],"poupee-bordelaise":[19.4,57,16],"poupee":[65.7,59,11.5]};
+const plaqueLayout={"gris":[69.5,53,18.3],"abstrait-bleu":[65.9,58,11.5],"hibiscus":[66.4,59,11.3],"fleurs-abstraites":[71.7,58,10.7],"triptyque":[68.7,57,11.4],"silhouettes":[65.8,58,11.7],"poupee-bordelaise":[19.4,57,16],"poupee":[65.7,59,11.5]};
 const author=a=>a.author||'Solen';
 const src=a=>'medias/galerie/'+a.file+'.webp',roomSrc=a=>'medias/galerie/ambiances/'+a.file+'.webp?v=184';
 for(const [i,a] of artworks.entries()){
@@ -101,7 +107,7 @@ for(const [i,a] of artworks.entries()){
 function show(i){
  index=(i+artworks.length)%artworks.length;const a=artworks[index];
  img.src=roomSrc(a);img.alt=a.label+' de '+author(a)+', '+a.decor+(index<6?', avec la poupée originale de dos en observation':'');
- const [px,py,pw]=plaqueLayout[a.file];const plaque=$('museum-plaque');plaque.dataset.metal=plaqueMetals[a.file];plaque.style.setProperty('--plaque-x',px+'%');plaque.style.setProperty('--plaque-y',py+'%');plaque.style.setProperty('--plaque-w',pw+'%');$('plaque-title').textContent=a.label;const description=$('plaque-description');description.textContent=a.description||'';description.hidden=!a.description;$('plaque-author').textContent='Auteur : '+author(a);
+ const [px,py,pw]=plaqueLayout[a.file];const plaque=$('museum-plaque');plaque.dataset.metal=plaqueMetals[a.file];plaque.dataset.featured=String(!!a.description);plaque.style.setProperty('--plaque-x',px+'%');plaque.style.setProperty('--plaque-y',py+'%');plaque.style.setProperty('--plaque-w',pw+'%');$('plaque-title').textContent=a.label;const description=$('plaque-description');description.textContent=a.description||'';description.hidden=!a.description;$('plaque-author').textContent='Auteur : '+author(a);
  $('wall-label').textContent=a.label;$('author').textContent='Auteur : '+author(a);$('counter').textContent=(index+1)+' / '+artworks.length;
  $('enlarge').setAttribute('aria-label','Agrandir « '+a.label+' » de '+author(a));
  for(const [n,b] of [...nav.children].entries())b.setAttribute('aria-current',String(n===index));
