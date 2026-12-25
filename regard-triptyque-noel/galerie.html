@@ -81,7 +81,7 @@ const artworks=[
  {file:'gris',label:'Invitation au voyage à travers les récits écrits et les ondes musicales chromatiques',alt:'Peinture abstraite grise, tracés blancs, noirs et dorés',decor:'musée de pierre claire avec banc de chêne'},
  {file:'abstrait-bleu',label:'Le Grand Bleu',alt:'Peinture abstraite bleu, orange, jaune et blanc',decor:'salle de béton contemporaine et lumineuse'},
  {file:'hibiscus',label:'L’Hibiscus',alt:'Grande fleur rouge sur un fond crème texturé',decor:'mur de pierre au milieu d’un jardin tropical'},
- {file:'fleurs-abstraites',label:'Regard floral',alt:'Deux fleurs abstraites aux couleurs vives, sur fond bleu et argent',decor:'jardin de sculptures avec banc'},
+ {file:'fleurs-abstraites',label:'Une pause dans l’instant floral',alt:'Deux fleurs abstraites aux couleurs vives, sur fond bleu et argent',decor:'jardin de sculptures avec banc'},
  {file:'triptyque',label:'Regard Triptyque',alt:'Triptyque vert aux fleurs tropicales rouges et blanches',decor:'jardin de palmiers et mur volcanique'},
  {file:'silhouettes',label:'Trois silhouettes',alt:'Trois silhouettes argentées sur une peinture rouge, orangée et jaune',decor:'salle de musée sombre et chaleureuse avec banc en bois'},
  {file:'poupee-bordelaise',label:'La Girondine',author:'BEGA',alt:'Portrait de la poupée avec le maillot marine, rose et blanc des Girondins de Bordeaux',decor:'salle finale où la poupée originale contemple son portrait bordelais'},
@@ -90,7 +90,7 @@ const artworks=[
 const $=id=>document.getElementById(id),img=$('art-image'),nav=$('navigation'),detail=$('detail');
 let index=0,startX=null;
 const plaqueMetals={"gris":"or","abstrait-bleu":"argent","hibiscus":"or","fleurs-abstraites":"argent","triptyque":"or","silhouettes":"or","poupee-bordelaise":"argent","poupee":"or"};
-const plaqueLayout={"gris":[69.5,58,21.5],"abstrait-bleu":[65.9,58,11.5],"hibiscus":[66.4,59,11.3],"fleurs-abstraites":[71.7,58,10.7],"triptyque":[68.7,57,11.4],"silhouettes":[65.8,58,11.7],"poupee-bordelaise":[19.4,57,16],"poupee":[65.7,59,11.5]};
+const plaqueLayout={"gris":[69.5,58,21.5],"abstrait-bleu":[65.9,58,11.5],"hibiscus":[66.4,59,11.3],"fleurs-abstraites":[71.7,58,16],"triptyque":[68.7,57,11.4],"silhouettes":[65.8,58,11.7],"poupee-bordelaise":[19.4,57,16],"poupee":[65.7,59,11.5]};
 const author=a=>a.author||'Solen';
 const src=a=>'medias/galerie/'+a.file+'.webp',roomSrc=a=>'medias/galerie/ambiances/'+a.file+'.webp?v=184';
 for(const [i,a] of artworks.entries()){
