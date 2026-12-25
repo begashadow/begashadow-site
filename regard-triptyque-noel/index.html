@@ -80,6 +80,14 @@ main{margin-top:0}
 .gift-letter.desktop-only{left:0;top:73.8%;width:11.3%;height:16.5%}
 #dossier-gift{z-index:4;display:block;left:19.65%;top:75.95%;width:13.2%;height:5.55%;clip-path:polygon(0 15%,23% 0,94% 0,100% 9%,100% 85%,67% 97%,36% 99%,36% 70%,0 55%)}
 @media(min-width:820px) and (orientation:landscape){#dossier-gift{left:16.55%;top:75.8%;width:6.55%;height:7.8%}}
+/* Les deux cadeaux restants : fichiers originaux, téléchargés à la demande. */
+#video-gift,#mp3-gift{z-index:4;display:block;border-radius:0}
+#video-gift{left:3.481%;top:84.197%;width:14.778%;height:7.016%;clip-path:polygon(0% 22.018%,26.641% 16.514%,27.413% 11.468%,34.749% 5.046%,41.699% 5.963%,52.896% 11.468%,61.776% 0.459%,70.656% 0%,79.151% 5.505%,83.012% 13.761%,100% 19.266%,100% 64.22%,96.911% 91.284%,71.042% 100%,52.896% 93.119%,34.749% 80.734%,18.147% 69.266%,0% 65.596%)}
+#mp3-gift{left:29.1%;top:81.493%;width:13.637%;height:8.658%;clip-path:polygon(0% 14.498%,11.715% 11.896%,16.736% 1.859%,22.594% 0%,35.565% 2.23%,41.841% 7.807%,51.464% 1.859%,62.762% 0.743%,69.456% 2.602%,73.64% 11.152%,99.582% 15.985%,100% 30.483%,96.653% 32.714%,94.561% 80.669%,64.017% 94.052%,27.197% 100%,2.929% 92.565%)}
+@media(min-width:820px) and (orientation:landscape){
+ #video-gift{left:5.08%;top:83.927%;width:7.267%;height:12.732%;clip-path:polygon(0% 23.944%,22.222% 19.249%,22.222% 10.329%,29.63% 4.695%,42.13% 5.164%,51.389% 10.329%,57.407% 1.878%,65.741% 0%,73.611% 4.225%,77.778% 12.207%,86.574% 16.432%,100% 20.657%,100% 49.765%,96.759% 66.667%,98.148% 89.202%,65.278% 100%,33.333% 91.549%,16.667% 78.404%,0.926% 70.423%)}
+ #mp3-gift{left:17.797%;top:81.356%;width:6.123%;height:12.613%;clip-path:polygon(0.549% 18.009%,12.088% 14.218%,10.989% 9.479%,17.033% 1.896%,28.022% 0.474%,40.659% 6.635%,52.198% 0%,64.835% 1.896%,70.879% 9.953%,99.451% 15.64%,100% 36.967%,97.253% 38.863%,96.703% 76.777%,64.835% 91.943%,16.484% 100%,0% 92.891%)}
+}
 #dossier{position:fixed;inset:0;margin:auto;width:min(96vw,1000px);height:min(94dvh,1150px);padding:9px;background:#080503;border:1px solid #ad803e;overflow:hidden}
 #dossier[open]{display:flex;flex-direction:column;gap:8px}
 #dossier .dossier-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;text-align:left}
@@ -202,6 +210,8 @@ html.cinema-mode #fullscreen-toggle,html.cinema-mode #replay-toggle{display:none
 <button class="hot gift-letter portrait-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 <button class="hot gift-letter desktop-only" aria-label="Ouvrir la lettre du grand cadeau rouge" title="Ouvrir la lettre"></button>
 <a id="dossier-gift" class="hot" href="medias/Regard_Triptyque_Dossier_Depot_2026_copie_consultation.pdf" target="_blank" rel="noopener" aria-label="Découvrir le dossier de protection des paroles" title="Protection des paroles"></a>
+<a id="video-gift" class="hot" href="https://drive.google.com/uc?export=download&amp;id=1W91w59fSXbsrkb5nEj7oSJ0iUT5xC4nf" target="_blank" rel="noopener noreferrer" aria-label="Vidéo à télécharger — Regard Triptyque (222 Mo)" title="Vidéo à télécharger"></a>
+<a id="mp3-gift" class="hot" href="https://drive.google.com/uc?export=download&amp;id=1jWaH1uLpWR-8QXWF6Mq7qYB7Hn6s14Gq" target="_blank" rel="noopener noreferrer" aria-label="Son à télécharger — Regard Triptyque (MP3, 11 Mo)" title="Son à télécharger"></a>
 </main></div>
 </div>
 <div id="cinema-shade" hidden aria-hidden="true"><span class="matte-top"></span><span class="matte-bottom"></span><span class="matte-left"></span><span class="matte-right"></span></div>
