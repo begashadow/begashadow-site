@@ -175,6 +175,10 @@ html.mobile-cinema #movie{position:fixed;z-index:100;left:var(--mobile-x);top:va
 html.mobile-cinema #movie.mobile-instant{transition:none}
 html.mobile-cinema #movie.mobile-returning{transition:left 1200ms cubic-bezier(.33,.05,.22,1),top 1200ms cubic-bezier(.33,.05,.22,1),width 1200ms cubic-bezier(.33,.05,.22,1),height 1200ms cubic-bezier(.33,.05,.22,1)}
 /* Le cadre et le décor suivent le lecteur sans déplacer le contenant du lecteur. */
+/* L'ouverture du cadre reste noire sous le lecteur lorsque le cadre et la vidéo zooment. */
+html.mobile-cinema main > picture{position:relative}
+html.mobile-cinema main > picture::after{content:"";position:absolute;left:4.9%;top:27.1%;width:89.6%;height:26.1%;background:#000;pointer-events:none;z-index:1}
+@media(min-width:820px) and (orientation:landscape){html.mobile-cinema main > picture::after{left:22.61%;top:11.36%;width:52.87%;height:auto;aspect-ratio:16/9}}
 html.mobile-cinema main > picture,html.mobile-cinema main > #nature{transform:var(--mobile-frame-transform,translate3d(0,0,0) scale(1));transform-origin:0 0;transition:transform 100ms linear;will-change:transform}
 html.mobile-cinema main.mobile-decor-instant > picture,html.mobile-cinema main.mobile-decor-instant > #nature{transition:none}
 html.mobile-cinema main.mobile-decor-returning > picture,html.mobile-cinema main.mobile-decor-returning > #nature{transition:transform 1200ms cubic-bezier(.33,.05,.22,1)}
