@@ -110,7 +110,7 @@ for(const [i,a] of artworks.entries()){
 }
 function show(i){
  index=(i+artworks.length)%artworks.length;const a=artworks[index];
- img.src=roomSrc(a);$('bench-observer').hidden=a.file!=='silhouettes';img.alt=a.label+' de '+author(a)+', '+a.decor+(index<6?', avec la poupée originale de dos en observation':'');
+ const observer=$('bench-observer');observer.hidden=true;const wanted=roomSrc(a);if(a.file==='silhouettes'){const reveal=()=>{if(artworks[index].file==='silhouettes'&&img.complete&&img.naturalWidth&&img.currentSrc.includes('silhouettes-banc.webp'))observer.hidden=false};img.addEventListener('load',reveal,{once:true});img.src=wanted;reveal()}else img.src=wanted;img.alt=a.label+' de '+author(a)+', '+a.decor+(index<6?', avec la poupée originale de dos en observation':'');
  const [px,py,pw]=plaqueLayout[a.file];const plaque=$('museum-plaque');plaque.dataset.metal=plaqueMetals[a.file];plaque.dataset.featured=String(!!a.description);plaque.style.setProperty('--plaque-x',px+'%');plaque.style.setProperty('--plaque-y',py+'%');plaque.style.setProperty('--plaque-w',pw+'%');$('plaque-title').textContent=a.label;const description=$('plaque-description');description.textContent=a.description||'';description.hidden=!a.description;$('plaque-author').textContent='Auteur : '+author(a);
  $('wall-label').textContent=a.label;$('author').textContent='Auteur : '+author(a);$('counter').textContent=(index+1)+' / '+artworks.length;
  $('enlarge').setAttribute('aria-label','Agrandir « '+a.label+' » de '+author(a));
