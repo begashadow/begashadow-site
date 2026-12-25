@@ -201,6 +201,7 @@ html.cinema-mode #fullscreen-toggle,html.cinema-mode #replay-toggle{display:none
 #download-card p{margin:0 0 23px;font:14px/1.5 system-ui;color:#e5c595}
 #download-card .download-action{display:block;width:100%;padding:13px 15px;border:1px solid #e6c17f;border-radius:7px;background:linear-gradient(115deg,#c99451,#ffe3a7,#deb471);color:#281409;font:600 16px/1.25 Georgia;text-decoration:none}
 #download-card .download-action:is(:hover,:focus-visible){filter:brightness(1.12)}
+#download-card .download-alt{display:inline-block;margin:12px auto 0;padding:4px 0;color:#e5c595;border:none;border-radius:0;font:13px/1.35 system-ui;text-decoration:underline;text-underline-offset:3px}
 #download-card .download-close{display:block;margin:10px auto 0;padding:9px 16px;border:0;background:transparent;color:#e7c68e;font:14px system-ui}
 html:has(#download-card[open]){overflow:hidden}
 </style>
@@ -252,6 +253,7 @@ html:has(#download-card[open]){overflow:hidden}
 <h2 id="download-title"></h2>
 <p id="download-info"></p>
 <a id="download-action" class="download-action" target="_blank" rel="noopener noreferrer"></a>
+<a id="download-alt" class="download-alt" target="_blank" rel="noopener noreferrer">Autre lien : Google Drive</a>
 <button id="download-close" class="download-close" type="button">Fermer</button>
 </dialog>
 <script defer src="medias/nature.js?v=21"></script>
@@ -261,11 +263,11 @@ const words="Tout a commencé par une lettre que je n’ai jamais osé te donner
 letter.querySelector('p').textContent=words
 const art=$('#art'),dollArt=$('#doll-art'),dossier=$('#dossier'),galleryDialog=$('#gallery-dialog'),galleryFrame=$('#gallery-frame');
 // Les cadeaux ouvrent un encart ; le fichier ne part qu'après confirmation.
-const downloadCard=$('#download-card'),downloadAction=$('#download-action');
+const downloadCard=$('#download-card'),downloadAction=$('#download-action'),downloadAlt=$('#download-alt');
 let lastDownloadGift=null;
 for(const item of [
- {id:'video-gift',title:'Vidéo à télécharger',info:'Regard Triptyque · Vidéo originale · 239 Mo',action:'Télécharger la vidéo'},
- {id:'mp3-gift',title:'MP3 à télécharger',info:'Regard Triptyque · MP3 · 14 Mo',action:'Télécharger le MP3'}
+ {id:'video-gift',title:'Vidéo à télécharger',info:'Regard Triptyque · Vidéo originale · 239 Mo',action:'Télécharger la vidéo',alt:'https://drive.google.com/uc?export=download&id=1W91w59fSXbsrkb5nEj7oSJ0iUT5xC4nf'},
+ {id:'mp3-gift',title:'MP3 à télécharger',info:'Regard Triptyque · MP3 · 14 Mo',action:'Télécharger le MP3',alt:'https://drive.google.com/uc?export=download&id=1jWaH1uLpWR-8QXWF6Mq7qYB7Hn6s14Gq'}
 ]){
  const gift=document.getElementById(item.id);
  gift.addEventListener('click',event=>{
@@ -277,6 +279,7 @@ for(const item of [
   $('#download-info').textContent=item.info;
   downloadAction.textContent=item.action;
   downloadAction.href=gift.href;
+  downloadAlt.href=item.alt;
   downloadCard.showModal();
  });
 }
